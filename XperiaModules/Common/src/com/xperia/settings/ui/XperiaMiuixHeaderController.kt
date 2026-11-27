@@ -181,7 +181,7 @@ class XperiaMiuixHeaderController private constructor(
         )
         collapsingToolbar.addOnAttachStateChangeListener(attachListener)
         if (appBar.parent is CoordinatorLayout) {
-            // Giu AppBar o lop tren cung de overscroll translationY cua noi dung luon chui ben duoi
+            // Giu AppBar o lop tren cung tren noi dung khi cuon/nested scroll
             appBar.bringToFront()
         }
         if (collapsingToolbar.isAttachedToWindow) {

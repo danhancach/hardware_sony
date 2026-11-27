@@ -21,9 +21,9 @@ import androidx.recyclerview.widget.RecyclerView
 /**
  * Bo dieu phoi phan xu cu chi vuot ngang/doc o tang Activity cho toan bo Xperia Settings.
  *
- * - Hit-test theo toa do man hinh (getLocationOnScreen + rawX/rawY) de tranh sai lech do cuon/translation.
+ * - Hit-test theo toa do man hinh (getLocationOnScreen + rawX/rawY) de tranh sai lech do cuon.
  * - Bao ve Slider/SeekBar va widget cuon ngang (ViewPager2, HorizontalScrollView) khoi bi list doc cuop cham.
- * - Khi cu chi ngang thuc su tiep quan, ngat fling doc va xoa do dan overscroll tuc thi.
+ * - Khi cu chi ngang thuc su tiep quan, ngat fling doc (khong dung fling tren moi UP/CANCEL).
  */
 class XperiaTouchArbitrationController(
     context: Context,
@@ -50,11 +50,6 @@ class XperiaTouchArbitrationController(
                 } else {
                     null
                 }
-                XperiaMiuixScrollCoordinator.reacquireFromTouch(
-                    scopeRoot = root,
-                    touchedHorizontalWidget = sliderClaim || horizontalTarget,
-                    downTime = ev.downTime,
-                )
                 ownership = XperiaTouchAxisOwnership.down(
                     state = ownership,
                     pointerId = ev.getPointerId(0),
@@ -64,7 +59,10 @@ class XperiaTouchArbitrationController(
                     hasHorizontalTarget = horizontalTarget,
                 )
                 if (sliderClaim) {
-                    XperiaMiuixScrollCoordinator.confirmHorizontalTakeoverClearTension(root)
+                    XperiaMiuixScrollCoordinator.stopOwningVerticalRecyclerView(
+                        start = verticalHost ?: deepest,
+                        stopAt = root,
+                    )
                     verticalHost?.requestDisallowInterceptTouchEvent(true)
                 }
             }
@@ -81,7 +79,10 @@ class XperiaTouchArbitrationController(
                             config = config,
                         )
                         if (XperiaTouchAxisOwnership.shouldClearVerticalTension(prev, next)) {
-                            XperiaMiuixScrollCoordinator.confirmHorizontalTakeoverClearTension(root)
+                            XperiaMiuixScrollCoordinator.stopOwningVerticalRecyclerView(
+                                start = verticalHost,
+                                stopAt = root,
+                            )
                         }
                         ownership = next
                         if (XperiaTouchAxisOwnership.shouldBlockVerticalParent(ownership)) {
@@ -116,13 +117,11 @@ class XperiaTouchArbitrationController(
                 verticalHost?.requestDisallowInterceptTouchEvent(false)
                 verticalHost = null
                 ownership = XperiaTouchAxisOwnership.up(ownership, ev.getPointerId(ev.actionIndex))
-                XperiaMiuixScrollCoordinator.onTouchUpOrCancel(root)
             }
             MotionEvent.ACTION_CANCEL -> {
                 verticalHost?.requestDisallowInterceptTouchEvent(false)
                 verticalHost = null
                 ownership = XperiaTouchAxisOwnership.cancel(ownership)
-                XperiaMiuixScrollCoordinator.onTouchUpOrCancel(root)
             }
         }
 
@@ -235,7 +234,7 @@ class XperiaTouchArbitrationController(
  * Wrapper XML bao ve widget cuon ngang/Slider long trong danh sach doc hoac BottomSheet.
  *
  * - ACTION_DOWN: giu disallow tam thoi tren cha doc (ca truoc va sau super) de cho danh gia slop.
- * - ACTION_MOVE: vuot doc -> nha ngay cho cha cuon; vuot ngang -> khoa cha va xoa tension doc.
+ * - ACTION_MOVE: vuot doc -> nha ngay cho cha cuon; vuot ngang -> khoa cha va ngat fling doc.
  */
 class XperiaNestedHorizontalAxisGuard @JvmOverloads constructor(
     context: Context,
@@ -293,7 +292,7 @@ class XperiaNestedHorizontalAxisGuard @JvmOverloads constructor(
                             XperiaTouchAxisOwnership.shouldClearVerticalTension(prev, next)
                         ) {
                             horizontalTakeoverReported = true
-                            XperiaMiuixScrollCoordinator.confirmHorizontalTakeoverClearTension(rootView)
+                            XperiaMiuixScrollCoordinator.stopOwningVerticalRecyclerView(this)
                         }
                         ownership = next
                         when {

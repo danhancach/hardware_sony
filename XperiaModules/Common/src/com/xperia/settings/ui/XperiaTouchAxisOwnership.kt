@@ -127,7 +127,7 @@ object XperiaTouchAxisOwnership {
     fun shouldReleaseNestedHorizontalParent(state: State): Boolean =
         state.active && !state.childHorizontalClaim && state.axis == Axis.Vertical
 
-    /** Chi triet tieu do dan doc khi slider claim hoac khi vuot ngang thuc su tiep quan. */
+    /** Bao horizontal takeover (slider claim hoac vuot ngang thuc su) de ngat fling doc. */
     fun shouldClearVerticalTension(prev: State, next: State): Boolean {
         if (next.childHorizontalClaim && !prev.childHorizontalClaim) return true
         return next.active &&
@@ -135,15 +135,6 @@ object XperiaTouchAxisOwnership {
             prev.axis != Axis.Horizontal &&
             (next.hasHorizontalTarget || next.childHorizontalClaim)
     }
-
-    /**
-     * Chi ngat fling chu dong o ACTION_DOWN khi danh sach dang co tension dan hoi
-     * hoac nguoi dung cham vao widget ngang; tap item binh thuong tren list khong bi anh huong.
-     */
-    fun shouldStopListFlingOnDown(
-        hasTension: Boolean,
-        touchedHorizontalWidget: Boolean,
-    ): Boolean = hasTension || touchedHorizontalWidget
 
     sealed class Event {
         data class Down(

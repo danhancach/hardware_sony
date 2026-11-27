@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Kiem tra host cho logic Folme Spring va XperiaAppBarScrollGate (khong can Android SDK).
+# Kiem tra host cho Folme Spring, AppBar gate va TouchAxisOwnership (khong can Android SDK).
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 COMMON_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
@@ -14,8 +14,6 @@ STDLIB="$KOTLIN_LIB/kotlin-stdlib.jar"
 
 "$KOTLINC" -cp "$STDLIB" -d "$OUT/classes" \
     "$COMMON_DIR/src/com/xperia/settings/ui/XperiaMiuixTitleMotion.kt" \
-    "$COMMON_DIR/src/com/xperia/settings/ui/XperiaStretchMath.kt" \
-    "$COMMON_DIR/src/com/xperia/settings/ui/XperiaScrollPhase.kt" \
     "$COMMON_DIR/src/com/xperia/settings/ui/XperiaTouchAxisOwnership.kt" \
     "$COMMON_DIR/tools/HostXperiaMiuixHeaderCheck.kt" \
     "$COMMON_DIR/tools/HostXperiaMiuixTouchCheck.kt"

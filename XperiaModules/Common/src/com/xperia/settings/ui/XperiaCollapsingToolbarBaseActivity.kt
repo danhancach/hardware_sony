@@ -20,8 +20,9 @@ import com.android.settingslib.collapsingtoolbar.CollapsingToolbarBaseActivity
 /**
  * Lop co so dung chung cho cac Activity SettingsLib cua Xperia.
  *
- * Tu dong gan XperiaMiuixHeaderController, XperiaMiuixScrollCoordinator va
- * bo phan xu vuot cham XperiaTouchArbitrationController cho toan bo man hinh con.
+ * Tu dong gan XperiaMiuixHeaderController, dang ky scroll native
+ * (XperiaMiuixScrollCoordinator) va bo phan xu vuot cham
+ * XperiaTouchArbitrationController cho toan bo man hinh con.
  */
 open class XperiaCollapsingToolbarBaseActivity : CollapsingToolbarBaseActivity() {
 
@@ -117,7 +118,7 @@ open class XperiaCollapsingToolbarBaseActivity : CollapsingToolbarBaseActivity()
     }
 
     private fun attachMiuixScrollables(root: View) {
-        XperiaMiuixScrollCoordinator.attachInHierarchy(root, appBarLayout)
+        XperiaMiuixScrollCoordinator.attachInHierarchy(root)
     }
 
     /** Giu khoang dem day cho view cuon trong vung noi dung SettingsLib. */

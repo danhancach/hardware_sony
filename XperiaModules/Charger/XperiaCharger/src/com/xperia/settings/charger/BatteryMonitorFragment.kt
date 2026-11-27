@@ -32,7 +32,6 @@ import com.android.settingslib.widget.SettingsBasePreferenceFragment
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.appbar.CollapsingToolbarLayout
 import com.xperia.settings.ui.XperiaCollapsingToolbarBaseActivity
-import com.xperia.settings.ui.XperiaMiuixScrollCoordinator
 import com.xperia.settings.charger.monitor.BatteryReader
 import com.xperia.settings.charger.monitor.BatterySnapshot
 import com.xperia.settings.charger.monitor.BatteryMonitorNotification
@@ -152,8 +151,8 @@ class BatteryMonitorFragment : SettingsBasePreferenceFragment(),
     private fun applyEnabledState(enabled: Boolean, refresh: Boolean) {
         monitorEnabled = enabled
         if (!enabled) {
-            // Xoa ngay do dan con sot khi an the noi dung
-            listView?.let { XperiaMiuixScrollCoordinator.clearTension(it) }
+            // Dung fling con sot khi an the noi dung (khong con stretch custom)
+            listView?.stopScroll()
         }
         contentPref?.isVisible = enabled
         activity?.invalidateOptionsMenu()
