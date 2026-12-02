@@ -4,6 +4,8 @@ import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -92,12 +94,24 @@ internal fun configureSoundBottomSheetDialog(
 }
 
 // Dialog tuy chinh chi tiet Dolby Sound va cac thiet lap chuyen sau theo phong cach Material 3 Expressive
-class DolbyDetailBottomSheet(
-    private val onProfileChanged: ((Int) -> Unit)? = null
-) : BottomSheetDialogFragment() {
+class DolbyDetailBottomSheet : BottomSheetDialogFragment() {
+
+    companion object {
+        const val RESULT_KEY = "dolby_detail_changed"
+        private const val GEQ_THROTTLE_MS = 50L
+    }
 
     private lateinit var modeManager: AudioModeManager
     private lateinit var dolbyController: DolbyController
+    private val geqHandler = Handler(Looper.getMainLooper())
+    private var pendingGeqGains: FloatArray? = null
+    private val applyGeqRunnable = Runnable {
+        val gains = pendingGeqGains ?: return@Runnable
+        pendingGeqGains = null
+        if (::dolbyController.isInitialized) {
+            dolbyController.setGeqBandGains(gains)
+        }
+    }
 
     override fun getTheme(): Int = R.style.ThemeOverlay_SoundEnhancement_BottomSheetDialog
 
@@ -119,7 +133,7 @@ class DolbyDetailBottomSheet(
         super.onViewCreated(view, savedInstanceState)
         val ctx = requireContext()
         modeManager = AudioModeManager(ctx)
-        dolbyController = DolbyController(ctx)
+        dolbyController = DolbyController.getInstance(ctx)
 
         val radioGroup = view.findViewById<RadioGroup>(R.id.rg_dolby_profile)
         val layoutCustomControls = view.findViewById<LinearLayout>(R.id.layout_dolby_custom_controls)
@@ -194,7 +208,7 @@ class DolbyDetailBottomSheet(
                 animate = true
             )
 
-            onProfileChanged?.invoke(profile)
+            parentFragmentManager.setFragmentResult(RESULT_KEY, Bundle.EMPTY)
         }
     }
 
@@ -285,12 +299,23 @@ class DolbyDetailBottomSheet(
         geqView.setBandGains(currentGains)
 
         geqView.onGainsChangedListener = { newGains ->
-            dolbyController.setGeqBandGains(newGains)
+            val wasPending = pendingGeqGains != null
+            pendingGeqGains = newGains
+            if (!wasPending) {
+                geqHandler.postDelayed(applyGeqRunnable, GEQ_THROTTLE_MS)
+            }
+        }
+
+        geqView.onGainsCommittedListener = { finalGains ->
+            geqHandler.removeCallbacks(applyGeqRunnable)
+            pendingGeqGains = null
+            dolbyController.setGeqBandGains(finalGains)
         }
 
         btnReset.setOnClickListener {
+            geqHandler.removeCallbacks(applyGeqRunnable)
+            pendingGeqGains = null
             geqView.resetGains()
-            dolbyController.resetGeqBandGains()
         }
     }
 
@@ -299,33 +324,32 @@ class DolbyDetailBottomSheet(
         if (current in 0..3) return current
 
         var profile = DolbyController.PROFILE_DYNAMIC
-        var cursor = null as android.database.Cursor?
         try {
             val uri = android.net.Uri.parse(AudioConstants.URI_EXTAUDIO_INFO)
-            cursor = requireContext().contentResolver.query(
+            requireContext().contentResolver.query(
                 uri, null, "feature='${AudioConstants.SELECTION_CUSTOM_PROFILE}'", null, null
-            )
-            if (cursor != null) {
+            )?.use { cursor ->
                 val nameIndex = cursor.getColumnIndex("key_name")
                 val valueIndex = cursor.getColumnIndex("key_value")
-                while (cursor.moveToNext()) {
-                    val key = cursor.getString(nameIndex)
-                    if (AudioConstants.KEY_DB_AUDIOEFFECT_CUSTOM_DOLBY_PROFILE == key) {
-                        profile = cursor.getString(valueIndex)?.toIntOrNull() ?: DolbyController.PROFILE_DYNAMIC
-                        break
+                if (nameIndex >= 0 && valueIndex >= 0) {
+                    while (cursor.moveToNext()) {
+                        val key = cursor.getString(nameIndex)
+                        if (AudioConstants.KEY_DB_AUDIOEFFECT_CUSTOM_DOLBY_PROFILE == key) {
+                            profile = cursor.getString(valueIndex)?.toIntOrNull() ?: DolbyController.PROFILE_DYNAMIC
+                            break
+                        }
                     }
                 }
             }
         } catch (e: Exception) {
             // Bo qua loi
-        } finally {
-            cursor?.close()
         }
         return profile
     }
 
-    override fun onDestroy() {
-        dolbyController.release()
-        super.onDestroy()
+    override fun onDestroyView() {
+        geqHandler.removeCallbacksAndMessages(null)
+        pendingGeqGains = null
+        super.onDestroyView()
     }
 }

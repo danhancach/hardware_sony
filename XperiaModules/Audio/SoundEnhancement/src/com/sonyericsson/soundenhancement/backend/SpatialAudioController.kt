@@ -20,57 +20,38 @@ class SpatialAudioController(private val context: Context) {
         private const val KEY_CACHED_UPMIX_PROFILE = "cached_upmix_profile"
     }
 
-    // Doc trang thai 360 Upmix headphone tu AudioManager parameter
-    // Gia tri parameter: 0 = tat, 1 = bat (music), 2 = bat (cinema), 3 = bat (auto)
-    fun isEnabled(): Boolean {
+    // Doc gia tri tho 360ra_upmix_headphone tu AudioManager (0..3)
+    private fun readHalUpmixValue(): Int {
         return try {
-            val param = audioManager.getParameters(AudioConstants.PARAM_360RA_UPMIX_HEADPHONE) ?: return false
-            val parts = param.split("=")
-            if (parts.size >= 2) {
-                val value = parts[1].trim().toIntOrNull() ?: 0
-                value > 0
+            val param = audioManager.getParameters(AudioConstants.PARAM_360RA_UPMIX_HEADPHONE) ?: return 0
+            val idx = param.indexOf('=')
+            if (idx >= 0) {
+                val parsed = param.substring(idx + 1).trim().toIntOrNull() ?: 0
+                if (parsed in 0..3) parsed else 0
             } else {
-                false
+                0
             }
         } catch (e: Exception) {
             Log.w(AudioConstants.TAG, "Loi khi doc 360 Upmix state: $e")
-            false
+            0
         }
     }
 
-    // Doc profile 360 Upmix hien tai (1 = Music, 2 = Cinema, 3 = Auto)
+    // Doc trang thai 360 Upmix headphone tu AudioManager parameter
+    // Gia tri parameter: 0 = tat, 1 = bat (music), 2 = bat (cinema), 3 = bat (auto)
+    fun isEnabled(): Boolean = readHalUpmixValue() > 0
+
+    // Doc profile 360 Upmix hien tai (1 = Music, 2 = Cinema, 3 = Auto), khong ghi de prefs khi doc
     fun getProfile(): Int {
-        return try {
-            val param = audioManager.getParameters(AudioConstants.PARAM_360RA_UPMIX_HEADPHONE)
-            val parts = param?.split("=")
-            if (parts != null && parts.size >= 2) {
-                val value = parts[1].trim().toIntOrNull() ?: 0
-                if (value in 1..3) {
-                    prefs.edit().putInt(KEY_CACHED_UPMIX_PROFILE, value).apply()
-                    return value
-                }
-            }
-            prefs.getInt(KEY_CACHED_UPMIX_PROFILE, UPMIX_PROFILE_AUTO)
-        } catch (e: Exception) {
-            prefs.getInt(KEY_CACHED_UPMIX_PROFILE, UPMIX_PROFILE_AUTO)
+        val halVal = readHalUpmixValue()
+        if (halVal in 1..3) {
+            return halVal
         }
+        val cached = prefs.getInt(KEY_CACHED_UPMIX_PROFILE, UPMIX_PROFILE_AUTO)
+        return if (cached in 1..3) cached else UPMIX_PROFILE_AUTO
     }
 
-    // Luu va cap nhat profile 360 Upmix
-    fun setProfile(profile: Int) {
-        val targetProfile = if (profile in 1..3) profile else UPMIX_PROFILE_AUTO
-        prefs.edit().putInt(KEY_CACHED_UPMIX_PROFILE, targetProfile).apply()
-        setEnabled(isEnabled(), targetProfile)
-    }
-
-    // Bat hoac tat 360 Upmix headphone va dong bo voi SystemMainService
-    fun setEnabled(enabled: Boolean, profile: Int = getProfile()) {
-        val targetProfile = if (profile in 1..3) profile else getProfile()
-        if (isEnabled() == enabled && getProfile() == targetProfile) {
-            return
-        }
-        prefs.edit().putInt(KEY_CACHED_UPMIX_PROFILE, targetProfile).apply()
-
+    private fun applyUpmixState(enabled: Boolean, targetProfile: Int) {
         // 1. Cap nhat AudioFlinger parameters truc tiep
         val paramVal = if (enabled) targetProfile.toString() else "0"
         audioManager.setParameters("${AudioConstants.PARAM_360RA_UPMIX_HEADPHONE}=$paramVal")
@@ -89,5 +70,30 @@ class SpatialAudioController(private val context: Context) {
         } catch (e: Exception) {
             Log.w(AudioConstants.TAG, "Loi khi phat broadcast ACTION_SET_UPMIX_CONFIG: $e")
         }
+    }
+
+    // Luu va cap nhat profile 360 Upmix; neu dang bat thi day profile moi xuong HAL ngay
+    fun setProfile(profile: Int) {
+        val targetProfile = if (profile in 1..3) profile else UPMIX_PROFILE_AUTO
+        val halVal = readHalUpmixValue()
+        prefs.edit().putInt(KEY_CACHED_UPMIX_PROFILE, targetProfile).apply()
+        if (halVal > 0 && halVal != targetProfile) {
+            applyUpmixState(true, targetProfile)
+        }
+    }
+
+    // Bat hoac tat 360 Upmix headphone va dong bo voi SystemMainService
+    fun setEnabled(enabled: Boolean, profile: Int = -1) {
+        val halVal = readHalUpmixValue()
+        val currentEnabled = halVal > 0
+        val cached = prefs.getInt(KEY_CACHED_UPMIX_PROFILE, UPMIX_PROFILE_AUTO)
+        val fallbackProfile = if (halVal in 1..3) halVal else if (cached in 1..3) cached else UPMIX_PROFILE_AUTO
+        val targetProfile = if (profile in 1..3) profile else fallbackProfile
+
+        if (currentEnabled == enabled && (!enabled || halVal == targetProfile)) {
+            return
+        }
+        prefs.edit().putInt(KEY_CACHED_UPMIX_PROFILE, targetProfile).apply()
+        applyUpmixState(enabled, targetProfile)
     }
 }

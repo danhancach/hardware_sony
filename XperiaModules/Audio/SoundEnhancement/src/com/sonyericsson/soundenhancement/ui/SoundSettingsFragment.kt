@@ -14,6 +14,7 @@ import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.lifecycle.lifecycleScope
 import com.android.settingslib.widget.SettingsBasePreferenceFragment
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
@@ -28,6 +29,10 @@ import com.sonyericsson.soundenhancement.backend.EffectPriorityManager
 import com.sonyericsson.soundenhancement.backend.SpatialAudioController
 import com.sonyericsson.soundenhancement.backend.SpeakerPortraitMonoStore
 import com.sonyericsson.soundenhancement.backend.WindNoiseController
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 // Fragment chinh dung PreferenceScreen/RecyclerView chung duong cuon voi toan bo menu Xperia Settings
 class SoundSettingsFragment : SettingsBasePreferenceFragment() {
@@ -82,13 +87,43 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
     private var isUpdatingUi = false
     private var observersRegistered = false
     private var pendingScrollToSpeakerMono = false
+    private var cachedPriorityCount = -1
+    private var priorityCountJob: Job? = null
+    private val uiHandler = Handler(Looper.getMainLooper())
+    private val uiRefreshRunnable = Runnable {
+        if (isAdded && view != null && !isUpdatingUi) {
+            updateUiState()
+        }
+    }
+
+    private fun scheduleUiRefresh() {
+        uiHandler.removeCallbacks(uiRefreshRunnable)
+        uiHandler.post(uiRefreshRunnable)
+    }
+
+    // Chi dem app uu tien khi onResume de tranh goi PackageManager IPC moi lan dong bo UI
+    private fun refreshPriorityAppCount() {
+        if (cachedPriorityCount >= 0) {
+            tvPriorityCount.text = getString(R.string.sound_enhance_priority_apps_count, cachedPriorityCount)
+        }
+        priorityCountJob?.cancel()
+        priorityCountJob = viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
+            val count = priorityManager.getActivePriorityAppCount()
+            withContext(Dispatchers.Main) {
+                if (isAdded && view != null) {
+                    cachedPriorityCount = count
+                    tvPriorityCount.text = getString(R.string.sound_enhance_priority_apps_count, count)
+                }
+            }
+        }
+    }
 
     // Observer theo doi thay doi trang thai Dolby tu DaxService / DaxUI
     private val dolbySettingsObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
         override fun onChange(selfChange: Boolean, uri: Uri?) {
             super.onChange(selfChange, uri)
             if (isAdded && !isUpdatingUi) {
-                updateUiState()
+                scheduleUiRefresh()
             }
         }
     }
@@ -96,7 +131,7 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
     private val speakerPortraitObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
         override fun onChange(selfChange: Boolean, uri: Uri?) {
             super.onChange(selfChange, uri)
-            if (isAdded && !isUpdatingUi) {
+            if (isAdded && view != null && !isUpdatingUi) {
                 switchSpeakerPortrait.isChecked = speakerPortraitStore.isEnabled()
             }
         }
@@ -105,7 +140,7 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
     private val dolbyIntentReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             if (isAdded && !isUpdatingUi) {
-                updateUiState()
+                scheduleUiRefresh()
             }
         }
     }
@@ -116,6 +151,17 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
             pendingScrollToSpeakerMono =
                 arguments?.getBoolean(ARG_SCROLL_TO_SPEAKER_MONO, false) == true
         }
+        parentFragmentManager.setFragmentResultListener(DolbyDetailBottomSheet.RESULT_KEY, this) { _, _ ->
+            if (!isAdded || view == null) return@setFragmentResultListener
+            // Dong bo UI tu HAL/controller truoc khi luu custom state de tranh ghi de switch cu
+            updateUiState()
+            saveCurrentAsCustomSettings()
+        }
+        parentFragmentManager.setFragmentResultListener(SpatialDetailBottomSheet.RESULT_KEY, this) { _, _ ->
+            if (!isAdded || view == null) return@setFragmentResultListener
+            updateUiState()
+            saveCurrentAsCustomSettings()
+        }
     }
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
@@ -123,7 +169,7 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
 
         val ctx = requireContext()
         modeManager = AudioModeManager(ctx)
-        dolbyController = DolbyController(ctx)
+        dolbyController = DolbyController.getInstance(ctx)
         dseeController = DseeController(ctx)
         spatialController = SpatialAudioController(ctx)
         windController = WindNoiseController(ctx)
@@ -158,6 +204,7 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
         super.onResume()
         activity?.title = getString(R.string.sound_enhance_audio_settings_title)
         updateUiState()
+        refreshPriorityAppCount()
     }
 
     fun scrollToSpeakerPortraitMono() {
@@ -242,14 +289,7 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
     }
 
     private fun setupListeners() {
-        // Rut gon con 2 che do: De xuat va Tuy chinh (single-select)
-        chipRecommended.setOnClickListener {
-            if (!isUpdatingUi) applyMode(AudioConstants.MODE_RECOMMENDED)
-        }
-        chipCustom.setOnClickListener {
-            if (!isUpdatingUi) applyMode(AudioConstants.MODE_CUSTOM)
-        }
-
+        // Rut gon con 2 che do: De xuat va Tuy chinh (single-select + selectionRequired)
         chipGroupModes.setOnCheckedStateChangeListener { _, checkedIds ->
             if (isUpdatingUi) return@setOnCheckedStateChangeListener
             when (checkedIds.firstOrNull()) {
@@ -285,7 +325,7 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
                 switchDolby.isChecked = newState
                 dolbyController.setEnabled(newState)
                 saveCurrentAsCustomSettings()
-                updateUiState()
+                scheduleUiRefresh()
             } else {
                 showManagedByRecommendToast()
             }
@@ -304,14 +344,16 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
                     }
                     // Cho route cu xoa buffer truoc khi mo DIRECT DSEE
                     modeTransition.schedule {
+                        if (!isAdded || view == null) return@schedule
                         dseeController.setEnabled(true)
                         saveCurrentAsCustomSettings()
                         updateUiState()
                     }
                 } else {
+                    modeTransition.cancel()
                     dseeController.setEnabled(false)
                     saveCurrentAsCustomSettings()
-                    updateUiState()
+                    scheduleUiRefresh()
                 }
             } else {
                 showManagedByRecommendToast()
@@ -342,14 +384,16 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
                     }
                     // Cho AudioFlinger dong DIRECT route roi moi bat 360
                     modeTransition.schedule {
+                        if (!isAdded || view == null) return@schedule
                         spatialController.setEnabled(true)
                         saveCurrentAsCustomSettings()
                         updateUiState()
                     }
                 } else {
+                    modeTransition.cancel()
                     spatialController.setEnabled(false)
                     saveCurrentAsCustomSettings()
-                    updateUiState()
+                    scheduleUiRefresh()
                 }
             } else {
                 showManagedByRecommendToast()
@@ -414,7 +458,12 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
             upmix = switchThreesixty.isChecked,
             dsee = switchDsee.isChecked,
         )
-        updateHeroIllustration(AudioConstants.MODE_CUSTOM)
+        updateHeroIllustration(
+            mode = AudioConstants.MODE_CUSTOM,
+            dolbyOn = switchDolby.isChecked,
+            spatialOn = switchThreesixty.isChecked,
+            dseeOn = switchDsee.isChecked,
+        )
     }
 
     // Khoi phuc chinh xac cac cai dat tuy chinh ma nguoi dung da thiet lap truoc do voi trinh tu em ai
@@ -446,6 +495,7 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
                 dseeController.setEnabled(false)
             }
             modeTransition.schedule {
+                if (!isAdded || view == null) return@schedule
                 if (!spatialController.isEnabled() || spatialController.getProfile() != savedSpatialProfile) {
                     spatialController.setEnabled(true, savedSpatialProfile)
                 }
@@ -456,6 +506,7 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
                 spatialController.setEnabled(false)
             }
             modeTransition.schedule {
+                if (!isAdded || view == null) return@schedule
                 if (!dseeController.isEnabled()) {
                     dseeController.setEnabled(true)
                 }
@@ -484,6 +535,7 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
         if (mode == currentMode) {
             return
         }
+        modeTransition.cancel()
 
         if (mode == AudioConstants.MODE_CUSTOM) {
             modeManager.setAudioEffectMode(mode)
@@ -499,9 +551,11 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
             // Bat Dolby truoc, sau do moi mo DSEE de tranh hai route doi dau dong thoi
             modeTransition.scheduleSequence(
                 first = {
+                    if (!isAdded || view == null) return@scheduleSequence
                     if (!dolbyController.isEnabled()) dolbyController.setEnabled(true)
                 },
                 second = {
+                    if (!isAdded || view == null) return@scheduleSequence
                     if (!dseeController.isEnabled()) dseeController.setEnabled(true)
                     updateUiState()
                 },
@@ -511,11 +565,16 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
     }
 
     private fun updateUiState() {
-        if (!isAdded) return
+        if (!isAdded || view == null) return
         isUpdatingUi = true
         try {
             val currentMode = modeManager.getAudioEffectMode()
             val isCustom = (currentMode == AudioConstants.MODE_CUSTOM)
+
+            // Doc trang thai HAL/Settings mot lan de tranh goi IPC lap lai trong cung mot khung hinh
+            val dolbyOn = dolbyController.isEnabled()
+            var dseeOn = dseeController.isEnabled()
+            val spatialOn = spatialController.isEnabled()
 
             // 1. Cap nhat Hero Card
             if (isCustom) {
@@ -523,7 +582,7 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
                 tvModeTitle.setText(R.string.sound_enhance_mode_custom_title)
                 tvModeSummary.setText(R.string.sound_enhance_mode_custom_desc)
                 badgeModeStatus.setText(R.string.sound_enhance_badge_manual)
-                updateHeroIllustration(AudioConstants.MODE_CUSTOM)
+                updateHeroIllustration(AudioConstants.MODE_CUSTOM, dolbyOn, spatialOn, dseeOn)
             } else {
                 chipRecommended.isChecked = true
                 tvModeTitle.setText(R.string.sound_enhance_mode_recommended_title)
@@ -533,21 +592,17 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
             }
 
             // 2. Cap nhat gia tri cong tac theo logic loai tru stock (DSEE vs 360)
-            switchDolby.isChecked = dolbyController.isEnabled()
-            val dseeOn = dseeController.isEnabled()
-            val spatialOn = spatialController.isEnabled()
+            switchDolby.isChecked = dolbyOn
             if (dseeOn && spatialOn) {
                 // Neu ca hai deu dang bat, uu tien 360 va tat DSEE theo chuan stock
                 dseeController.setEnabled(false)
-                switchDsee.isChecked = false
-                switchThreesixty.isChecked = true
-            } else {
-                switchDsee.isChecked = dseeOn
-                switchThreesixty.isChecked = spatialOn
+                dseeOn = false
             }
+            switchDsee.isChecked = dseeOn
+            switchThreesixty.isChecked = spatialOn
 
             // Cap nhat subtitle cua 360 Upmix kem theo ten mode hien tai
-            if (switchThreesixty.isChecked) {
+            if (spatialOn) {
                 val profileName = when (spatialController.getProfile()) {
                     SpatialAudioController.UPMIX_PROFILE_CINEMA -> getString(R.string.sound_enhance_upmix_cinema)
                     SpatialAudioController.UPMIX_PROFILE_MUSIC -> getString(R.string.sound_enhance_upmix_music)
@@ -572,9 +627,10 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
             // Mono loa trong: doc lap Recommended/Custom, luon chon duoc
             switchSpeakerPortrait.isChecked = speakerPortraitStore.isEnabled()
 
-            // 5. Dem ung dung trong Effect Priority
-            val count = priorityManager.getActivePriorityAppCount()
-            tvPriorityCount.text = getString(R.string.sound_enhance_priority_apps_count, count)
+            // 5. Hien thi so ung dung uu tien tu cache (duoc lam moi trong onResume)
+            if (cachedPriorityCount >= 0) {
+                tvPriorityCount.text = getString(R.string.sound_enhance_priority_apps_count, cachedPriorityCount)
+            }
         } finally {
             isUpdatingUi = false
         }
@@ -599,15 +655,17 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
         btnThreesixtyToggleArea.alpha = alphaValue
     }
 
-    private fun updateHeroIllustration(mode: String) {
+    private fun updateHeroIllustration(
+        mode: String,
+        dolbyOn: Boolean = dolbyController.isEnabled(),
+        spatialOn: Boolean = spatialController.isEnabled(),
+        dseeOn: Boolean = dseeController.isEnabled(),
+    ) {
         if (mode == AudioConstants.MODE_CUSTOM) {
-            val dlb = dolbyController.isEnabled()
-            val sp = spatialController.isEnabled()
-            val ds = dseeController.isEnabled()
             val res = when {
-                dlb -> R.drawable.effect_custom_dolby
-                sp -> R.drawable.effect_custom_360upmix
-                ds -> R.drawable.effect_custom_dsee
+                dolbyOn -> R.drawable.effect_custom_dolby
+                spatialOn -> R.drawable.effect_custom_360upmix
+                dseeOn -> R.drawable.effect_custom_dsee
                 else -> R.drawable.effect_off_plain
             }
             imgIllustration.setImageResource(res)
@@ -617,22 +675,24 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
     }
 
     private fun showDolbyDetailBottomSheet() {
-        val bottomSheet = DolbyDetailBottomSheet {
-            saveCurrentAsCustomSettings()
-            updateUiState()
-        }
-        bottomSheet.show(parentFragmentManager, "DolbyDetailBottomSheet")
+        DolbyDetailBottomSheet().show(parentFragmentManager, "DolbyDetailBottomSheet")
     }
 
     private fun showSpatialDetailBottomSheet() {
-        val bottomSheet = SpatialDetailBottomSheet {
-            saveCurrentAsCustomSettings()
-            updateUiState()
-        }
-        bottomSheet.show(parentFragmentManager, "SpatialDetailBottomSheet")
+        SpatialDetailBottomSheet().show(parentFragmentManager, "SpatialDetailBottomSheet")
+    }
+
+    override fun onDestroyView() {
+        modeTransition.cancel()
+        uiHandler.removeCallbacksAndMessages(null)
+        priorityCountJob?.cancel()
+        priorityCountJob = null
+        super.onDestroyView()
     }
 
     override fun onDestroy() {
+        modeTransition.cancel()
+        uiHandler.removeCallbacksAndMessages(null)
         if (observersRegistered) {
             val ctx = context
             if (ctx != null) {
@@ -648,7 +708,7 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
             }
             observersRegistered = false
         }
-        if (::dolbyController.isInitialized) {
+        if (::dolbyController.isInitialized && activity?.isChangingConfigurations != true) {
             dolbyController.release()
         }
         super.onDestroy()

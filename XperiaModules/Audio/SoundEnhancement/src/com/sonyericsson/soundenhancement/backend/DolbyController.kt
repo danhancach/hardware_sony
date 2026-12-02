@@ -59,6 +59,15 @@ class DolbyController(private val context: Context) {
         private const val KEY_CUSTOM_IEQ = "custom_ieq_preset"
         private const val KEY_CUSTOM_DE = "custom_de_amount"
         private const val KEY_CUSTOM_GEQ_10 = "custom_geq_10_bands"
+
+        @Volatile
+        private var instance: DolbyController? = null
+
+        fun getInstance(context: Context): DolbyController {
+            return instance ?: synchronized(this) {
+                instance ?: DolbyController(context.applicationContext).also { instance = it }
+            }
+        }
     }
 
     // Shared AudioEffect session 0 duoc tai su dung de tranh lien tuc bind/unbind effect chain gay pop
@@ -75,6 +84,36 @@ class DolbyController(private val context: Context) {
             }
         }
         return sharedEffect
+    }
+
+    // Huy handle cu neu AudioEffect bi chet (vd. audioserver restart) de lan sau tao lai
+    @Synchronized
+    private fun invalidateSharedEffect() {
+        try {
+            sharedEffect?.release()
+        } catch (e: Exception) {
+            Log.w(AudioConstants.TAG, "Loi khi giai phong shared AudioEffect cu: $e")
+        } finally {
+            sharedEffect = null
+        }
+    }
+
+    // Thuc thi lenh len shared AudioEffect va thu tao lai 1 lan neu native tra ma loi
+    private fun withSharedEffectRetry(tag: String, block: (AudioEffect) -> Boolean): Boolean {
+        for (attempt in 0..1) {
+            val effect = getOrCreateEffect() ?: return false
+            val ok = try {
+                block(effect)
+            } catch (e: Exception) {
+                Log.w(AudioConstants.TAG, "Loi khi $tag (lan ${attempt + 1}): $e")
+                false
+            }
+            if (ok) {
+                return true
+            }
+            invalidateSharedEffect()
+        }
+        return false
     }
 
     // Chuyen doi tham so bool sang byte array cho AudioEffect.setParameter(5, ...)
@@ -154,16 +193,11 @@ class DolbyController(private val context: Context) {
         // 2. Gui broadcast DAP_PARAMS_UPDATE cho DaxService
         sendDapUpdateBroadcast(EVENT_DS_STATE_CHANGE, intVal)
 
-        // 3. Tac dong AudioEffect DSP session 0 qua sharedEffect
-        try {
-            val effect = getOrCreateEffect()
-            if (effect != null) {
-                setBoolParam(effect, DS_PARAM_DS_ON, enabled)
-                effect.enabled = enabled
-            }
-        } catch (e: Exception) {
-            Log.w(AudioConstants.TAG, "Loi khi bat/tat AudioEffect truc tiep: $e")
-            sharedEffect = null
+        // 3. Tac dong AudioEffect DSP session 0 qua sharedEffect (kiem tra ma loi native va retry)
+        withSharedEffectRetry("setEnabled($enabled)") { effect ->
+            val paramOk = setBoolParam(effect, DS_PARAM_DS_ON, enabled)
+            val enableRes = effect.setEnabled(enabled)
+            paramOk && enableRes == AudioEffect.SUCCESS
         }
 
         // 4. Dong bo tham so qua AudioManager parameters gop mot lan de tranh ngat quang DSP
@@ -198,14 +232,8 @@ class DolbyController(private val context: Context) {
 
         sendDapUpdateBroadcast(EVENT_PROFILE_CHANGE, profile)
 
-        try {
-            val effect = getOrCreateEffect()
-            if (effect != null) {
-                setIntParam(effect, DS_PARAM_PROFILE, profile)
-            }
-        } catch (e: Exception) {
-            Log.w(AudioConstants.TAG, "Loi khi dat int param profile: $e")
-            sharedEffect = null
+        withSharedEffectRetry("setProfile($profile)") { effect ->
+            setIntParam(effect, DS_PARAM_PROFILE, profile)
         }
 
         audioManager.setParameters("dolby_profile=$profile;dle_profile=$profile")
@@ -225,21 +253,15 @@ class DolbyController(private val context: Context) {
         return prefs.getInt(KEY_CUSTOM_IEQ, IEQ_OFF)
     }
 
-    // Cai dat IEQ preset
-    fun setIeqPreset(preset: Int) {
-        if (getIeqPreset() == preset) {
+    // Cai dat IEQ preset (force = true de nap lai xuong DSP khi chuyen sang Custom)
+    fun setIeqPreset(preset: Int, force: Boolean = false) {
+        if (!force && getIeqPreset() == preset) {
             return
         }
         prefs.edit().putInt(KEY_CUSTOM_IEQ, preset).apply()
 
-        try {
-            val effect = getOrCreateEffect()
-            if (effect != null) {
-                setDapParameter(effect, PROFILE_CUSTOM, PARAM_IEQ_PRESET, intArrayOf(preset))
-            }
-        } catch (e: Exception) {
-            Log.w(AudioConstants.TAG, "Loi khi setIeqPreset qua AudioEffect: $e")
-            sharedEffect = null
+        withSharedEffectRetry("setIeqPreset($preset)") { effect ->
+            setDapParameter(effect, PROFILE_CUSTOM, PARAM_IEQ_PRESET, intArrayOf(preset))
         }
 
         audioManager.setParameters("dle_ieq_preset=$preset")
@@ -251,23 +273,18 @@ class DolbyController(private val context: Context) {
     }
 
     // Cai dat Dialogue Enhancer (0 = tat, 1..6 = muc do)
-    fun setDialogueEnhancerAmount(amount: Int) {
+    fun setDialogueEnhancerAmount(amount: Int, force: Boolean = false) {
         val clamped = amount.coerceIn(0, 6)
-        if (getDialogueEnhancerAmount() == clamped) {
+        if (!force && getDialogueEnhancerAmount() == clamped) {
             return
         }
         prefs.edit().putInt(KEY_CUSTOM_DE, clamped).apply()
 
         val isEnabled = clamped > 0
-        try {
-            val effect = getOrCreateEffect()
-            if (effect != null) {
-                setDapParameter(effect, PROFILE_CUSTOM, PARAM_DE_ENABLE, intArrayOf(if (isEnabled) 1 else 0))
-                setDapParameter(effect, PROFILE_CUSTOM, PARAM_DE_AMOUNT, intArrayOf(clamped))
-            }
-        } catch (e: Exception) {
-            Log.w(AudioConstants.TAG, "Loi khi setDialogueEnhancerAmount qua AudioEffect: $e")
-            sharedEffect = null
+        withSharedEffectRetry("setDialogueEnhancerAmount($clamped)") { effect ->
+            val enOk = setDapParameter(effect, PROFILE_CUSTOM, PARAM_DE_ENABLE, intArrayOf(if (isEnabled) 1 else 0))
+            val amtOk = setDapParameter(effect, PROFILE_CUSTOM, PARAM_DE_AMOUNT, intArrayOf(clamped))
+            enOk && amtOk
         }
 
         audioManager.setParameters("dle_den_amount=$clamped")
@@ -287,14 +304,14 @@ class DolbyController(private val context: Context) {
     }
 
     // Cai dat mang do loi 10 dai tan va tinh toan mang 20 diem noi suy chuan Dolby
-    fun setGeqBandGains(gains: FloatArray) {
+    fun setGeqBandGains(gains: FloatArray, force: Boolean = false) {
         val currentGains = getGeqBandGains()
-        var hasChanged = false
+        var hasChanged = force
         val size = minOf(gains.size, 10)
         val clamped10 = FloatArray(10) { 0.0f }
         for (i in 0 until size) {
             clamped10[i] = gains[i].coerceIn(-5.0f, 5.0f)
-            if (kotlin.math.abs(clamped10[i] - currentGains[i]) > 0.05f) {
+            if (!hasChanged && kotlin.math.abs(clamped10[i] - currentGains[i]) > 0.05f) {
                 hasChanged = true
             }
         }
@@ -313,15 +330,10 @@ class DolbyController(private val context: Context) {
         // Tinh toan 20 band theo thuat toan noi suy chuan Dolby DAP
         val dap20 = calculateDapGeq20(clamped10)
 
-        try {
-            val effect = getOrCreateEffect()
-            if (effect != null) {
-                setDapParameter(effect, PROFILE_CUSTOM, PARAM_GEQ_ENABLE, intArrayOf(1))
-                setDapParameter(effect, PROFILE_CUSTOM, PARAM_GEQ_BAND_GAINS, dap20)
-            }
-        } catch (e: Exception) {
-            Log.w(AudioConstants.TAG, "Loi khi setGeqBandGains qua AudioEffect: $e")
-            sharedEffect = null
+        withSharedEffectRetry("setGeqBandGains") { effect ->
+            val enOk = setDapParameter(effect, PROFILE_CUSTOM, PARAM_GEQ_ENABLE, intArrayOf(1))
+            val gainsOk = setDapParameter(effect, PROFILE_CUSTOM, PARAM_GEQ_BAND_GAINS, dap20)
+            enOk && gainsOk
         }
 
         // Dong bo voi HAL Sony bang chuoi JSON array
@@ -361,11 +373,11 @@ class DolbyController(private val context: Context) {
         return result
     }
 
-    // Ap dung dong thoi tat ca cac thiet lap Custom xuong Audio DSP va HAL
+    // Ap dung dong thoi tat ca cac thiet lap Custom xuong Audio DSP va HAL (force=true de khong bi bo qua)
     fun applyAllCustomSettings() {
-        setIeqPreset(getIeqPreset())
-        setDialogueEnhancerAmount(getDialogueEnhancerAmount())
-        setGeqBandGains(getGeqBandGains())
+        setIeqPreset(getIeqPreset(), force = true)
+        setDialogueEnhancerAmount(getDialogueEnhancerAmount(), force = true)
+        setGeqBandGains(getGeqBandGains(), force = true)
     }
 
     private fun sendDapUpdateBroadcast(eventName: String, value: Int) {

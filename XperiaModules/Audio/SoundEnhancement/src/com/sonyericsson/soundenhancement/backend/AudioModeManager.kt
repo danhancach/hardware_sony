@@ -7,184 +7,122 @@ import android.content.SharedPreferences
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
+import java.util.concurrent.Executors
 
 // Quan ly che do am thanh qua ExtendedAudioService va SharedPreferences cache
 class AudioModeManager(private val context: Context) {
 
-    private val contentResolver: ContentResolver get() = context.contentResolver
-    private val prefs: SharedPreferences = context.getSharedPreferences("sound_enhancement_prefs", Context.MODE_PRIVATE)
+    private val appContext = context.applicationContext
+    private val contentResolver: ContentResolver get() = appContext.contentResolver
+    private val prefs: SharedPreferences = appContext.getSharedPreferences("sound_enhancement_prefs", Context.MODE_PRIVATE)
 
-    // Doc che do hien tai tu ExtendedAudioService hoac SharedPreferences
+    companion object {
+        private val dbExecutor = Executors.newSingleThreadExecutor()
+
+        @Volatile
+        private var cachedMode: String? = null
+    }
+
+    // Doc che do hien tai tu cache, ExtendedAudioService hoac SharedPreferences
     fun getAudioEffectMode(): String {
+        cachedMode?.let { return it }
+
         var mode: String? = null
-        var cursor = null as android.database.Cursor?
         try {
             val uri = Uri.parse(AudioConstants.URI_EXTAUDIO_INFO)
-            cursor = contentResolver.query(uri, null, "feature='${AudioConstants.SELECTION_EFFECT_SELECTOR}'", null, null)
-            if (cursor != null) {
+            contentResolver.query(uri, null, "feature='${AudioConstants.SELECTION_EFFECT_SELECTOR}'", null, null)?.use { cursor ->
                 val nameIndex = cursor.getColumnIndex("key_name")
                 val valueIndex = cursor.getColumnIndex("key_value")
-                while (cursor.moveToNext()) {
-                    val key = cursor.getString(nameIndex)
-                    if (AudioConstants.KEY_DB_AUDIOEFFECT_MODE == key) {
-                        mode = cursor.getString(valueIndex)
-                        break
+                if (nameIndex >= 0 && valueIndex >= 0) {
+                    while (cursor.moveToNext()) {
+                        val key = cursor.getString(nameIndex)
+                        if (AudioConstants.KEY_DB_AUDIOEFFECT_MODE == key) {
+                            mode = cursor.getString(valueIndex)
+                            break
+                        }
                     }
                 }
             }
         } catch (e: Exception) {
             Log.e(AudioConstants.TAG, "Loi khi doc audioeffect_mode tu db: $e")
-        } finally {
-            cursor?.close()
         }
 
         // Neu db chua co thi fallback ve SharedPreferences hoac mac dinh MODE_RECOMMENDED
         val finalMode = mode ?: prefs.getString(AudioConstants.KEY_DB_AUDIOEFFECT_MODE, AudioConstants.MODE_RECOMMENDED) ?: AudioConstants.MODE_RECOMMENDED
+        cachedMode = finalMode
         return finalMode
+    }
+
+    // Ghi hoac cap nhat mot khoa trong extaudio DB tren worker thread
+    private fun upsertExtAudioKey(feature: String, keyName: String, value: String) {
+        val uri = Uri.parse(AudioConstants.URI_EXTAUDIO_INFO)
+        try {
+            var rowId = -1L
+            contentResolver.query(uri, null, "feature='$feature'", null, null)?.use { cursor ->
+                val idIndex = cursor.getColumnIndex("_id")
+                val nameIndex = cursor.getColumnIndex("key_name")
+                if (idIndex >= 0 && nameIndex >= 0) {
+                    while (cursor.moveToNext()) {
+                        if (keyName == cursor.getString(nameIndex)) {
+                            rowId = cursor.getLong(idIndex)
+                            break
+                        }
+                    }
+                }
+            }
+            if (rowId >= 0) {
+                val rowUri = Uri.parse("${AudioConstants.URI_EXTAUDIO_INFO}/$rowId")
+                val values = ContentValues().apply {
+                    put("key_value", value)
+                }
+                contentResolver.update(rowUri, values, null, null)
+            } else {
+                val values = ContentValues().apply {
+                    put("feature", feature)
+                    put("key_name", keyName)
+                    put("key_value", value)
+                    put("version", 1)
+                    put("hal_sync", 1)
+                }
+                contentResolver.insert(uri, values)
+            }
+            contentResolver.call(uri, "sync", feature, null as Bundle?)
+        } catch (e: Exception) {
+            Log.e(AudioConstants.TAG, "Loi khi cap nhat $keyName ($feature): $e")
+        }
     }
 
     // Cap nhat che do am thanh va dong bo effectselector
     fun setAudioEffectMode(selectedMode: String) {
+        cachedMode = selectedMode
         // Luu vao SharedPreferences truoc de UI luon nhat quan
         prefs.edit().putString(AudioConstants.KEY_DB_AUDIOEFFECT_MODE, selectedMode).apply()
-
-        var rowId = -1L
-        var cursor = null as android.database.Cursor?
-        val uri = Uri.parse(AudioConstants.URI_EXTAUDIO_INFO)
-        try {
-            cursor = contentResolver.query(uri, null, "feature='${AudioConstants.SELECTION_EFFECT_SELECTOR}'", null, null)
-            if (cursor != null) {
-                val idIndex = cursor.getColumnIndex("_id")
-                val nameIndex = cursor.getColumnIndex("key_name")
-                while (cursor.moveToNext()) {
-                    val id = cursor.getLong(idIndex)
-                    val key = cursor.getString(nameIndex)
-                    if (AudioConstants.KEY_DB_AUDIOEFFECT_MODE == key) {
-                        rowId = id
-                        break
-                    }
-                }
-            }
-            if (rowId >= 0) {
-                val rowUri = Uri.parse("${AudioConstants.URI_EXTAUDIO_INFO}/$rowId")
-                val values = ContentValues().apply {
-                    put("key_value", selectedMode)
-                }
-                contentResolver.update(rowUri, values, null)
-            } else {
-                // Chen hang moi neu chua ton tai
-                val values = ContentValues().apply {
-                    put("feature", AudioConstants.SELECTION_EFFECT_SELECTOR)
-                    put("key_name", AudioConstants.KEY_DB_AUDIOEFFECT_MODE)
-                    put("key_value", selectedMode)
-                    put("version", 1)
-                    put("hal_sync", 1)
-                }
-                contentResolver.insert(uri, values)
-            }
-            contentResolver.call(uri, "sync", AudioConstants.SELECTION_EFFECT_SELECTOR, null as Bundle?)
-        } catch (e: Exception) {
-            Log.e(AudioConstants.TAG, "Loi khi cap nhat audioeffect_mode: $e")
-        } finally {
-            cursor?.close()
+        dbExecutor.execute {
+            upsertExtAudioKey(AudioConstants.SELECTION_EFFECT_SELECTOR, AudioConstants.KEY_DB_AUDIOEFFECT_MODE, selectedMode)
         }
     }
 
-    // Cap nhat danh sach custom effect (dolby, upmix, dsee)
+    // Cap nhat danh sach custom effect (dolby, upmix, dsee - 360 va DSEE loai tru nhau)
     fun setCustomEffect(dolby: Boolean, upmix: Boolean, dsee: Boolean) {
-        val state = when {
-            dolby && upmix -> "dolby,upmix"
-            dolby && dsee -> "dolby,dsee"
-            dolby -> "dolby"
-            upmix -> "upmix"
-            dsee -> "dsee"
-            else -> "off"
+        val active = ArrayList<String>(2)
+        if (dolby) active.add("dolby")
+        if (upmix) {
+            active.add("upmix")
+        } else if (dsee) {
+            active.add("dsee")
         }
+        val state = if (active.isEmpty()) "off" else active.joinToString(",")
         prefs.edit().putString(AudioConstants.KEY_DB_AUDIOEFFECT_CUSTOM_EFFECT, state).apply()
-
-        var rowId = -1L
-        var cursor = null as android.database.Cursor?
-        val uri = Uri.parse(AudioConstants.URI_EXTAUDIO_INFO)
-        try {
-            cursor = contentResolver.query(uri, null, "feature='${AudioConstants.SELECTION_EFFECT_SELECTOR}'", null, null)
-            if (cursor != null) {
-                val idIndex = cursor.getColumnIndex("_id")
-                val nameIndex = cursor.getColumnIndex("key_name")
-                while (cursor.moveToNext()) {
-                    val id = cursor.getLong(idIndex)
-                    val key = cursor.getString(nameIndex)
-                    if (AudioConstants.KEY_DB_AUDIOEFFECT_CUSTOM_EFFECT == key) {
-                        rowId = id
-                        break
-                    }
-                }
-            }
-            if (rowId >= 0) {
-                val rowUri = Uri.parse("${AudioConstants.URI_EXTAUDIO_INFO}/$rowId")
-                val values = ContentValues().apply {
-                    put("key_value", state)
-                }
-                contentResolver.update(rowUri, values, null)
-            } else {
-                val values = ContentValues().apply {
-                    put("feature", AudioConstants.SELECTION_EFFECT_SELECTOR)
-                    put("key_name", AudioConstants.KEY_DB_AUDIOEFFECT_CUSTOM_EFFECT)
-                    put("key_value", state)
-                    put("version", 1)
-                    put("hal_sync", 1)
-                }
-                contentResolver.insert(uri, values)
-            }
-            contentResolver.call(uri, "sync", AudioConstants.SELECTION_EFFECT_SELECTOR, null as Bundle?)
-        } catch (e: Exception) {
-            Log.e(AudioConstants.TAG, "Loi khi cap nhat custom effect: $e")
-        } finally {
-            cursor?.close()
+        dbExecutor.execute {
+            upsertExtAudioKey(AudioConstants.SELECTION_EFFECT_SELECTOR, AudioConstants.KEY_DB_AUDIOEFFECT_CUSTOM_EFFECT, state)
         }
     }
 
     // Cap nhat profile custom (dolby profile, upmix profile)
     fun setCustomProfile(keyName: String, profileValue: String) {
         prefs.edit().putString(keyName, profileValue).apply()
-
-        var rowId = -1L
-        var cursor = null as android.database.Cursor?
-        val uri = Uri.parse(AudioConstants.URI_EXTAUDIO_INFO)
-        try {
-            cursor = contentResolver.query(uri, null, "feature='${AudioConstants.SELECTION_CUSTOM_PROFILE}'", null, null)
-            if (cursor != null) {
-                val idIndex = cursor.getColumnIndex("_id")
-                val nameIndex = cursor.getColumnIndex("key_name")
-                while (cursor.moveToNext()) {
-                    val id = cursor.getLong(idIndex)
-                    val key = cursor.getString(nameIndex)
-                    if (keyName == key) {
-                        rowId = id
-                        break
-                    }
-                }
-            }
-            if (rowId >= 0) {
-                val rowUri = Uri.parse("${AudioConstants.URI_EXTAUDIO_INFO}/$rowId")
-                val values = ContentValues().apply {
-                    put("key_value", profileValue)
-                }
-                contentResolver.update(rowUri, values, null)
-            } else {
-                val values = ContentValues().apply {
-                    put("feature", AudioConstants.SELECTION_CUSTOM_PROFILE)
-                    put("key_name", keyName)
-                    put("key_value", profileValue)
-                    put("version", 1)
-                    put("hal_sync", 1)
-                }
-                contentResolver.insert(uri, values)
-            }
-            contentResolver.call(uri, "sync", AudioConstants.SELECTION_CUSTOM_PROFILE, null as Bundle?)
-        } catch (e: Exception) {
-            Log.e(AudioConstants.TAG, "Loi khi cap nhat custom profile: $e")
-        } finally {
-            cursor?.close()
+        dbExecutor.execute {
+            upsertExtAudioKey(AudioConstants.SELECTION_CUSTOM_PROFILE, keyName, profileValue)
         }
     }
 

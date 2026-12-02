@@ -38,6 +38,7 @@ class DolbyGeqView @JvmOverloads constructor(
     private var activePointerId = MotionEvent.INVALID_POINTER_ID
 
     var onGainsChangedListener: ((FloatArray) -> Unit)? = null
+    var onGainsCommittedListener: ((FloatArray) -> Unit)? = null
 
     // Mau sac Material 3
     private var colorPrimary: Int = Color.parseColor("#4C8DF6")
@@ -177,7 +178,7 @@ class DolbyGeqView @JvmOverloads constructor(
             bandGains[i] = 0.0f
         }
         invalidate()
-        onGainsChangedListener?.invoke(bandGains.clone())
+        onGainsCommittedListener?.invoke(bandGains.clone())
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -353,7 +354,7 @@ class DolbyGeqView @JvmOverloads constructor(
         if (wasDragging) {
             invalidate()
             if (notifyListener) {
-                onGainsChangedListener?.invoke(bandGains.clone())
+                onGainsCommittedListener?.invoke(bandGains.clone())
             }
         }
     }

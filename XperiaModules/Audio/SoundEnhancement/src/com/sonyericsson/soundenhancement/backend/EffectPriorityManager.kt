@@ -57,6 +57,7 @@ class EffectPriorityManager(private val context: Context) {
         "ru.mts.music.android",
         "com.sony.songpal"
     )
+    private val presetAppSet = presetApps.toHashSet()
 
     // Doc danh sach app loai tru khoi preset
     fun getExcludedPresets(): MutableSet<String> {
@@ -103,7 +104,7 @@ class EffectPriorityManager(private val context: Context) {
         val installedApps = packageManager.getInstalledApplications(PackageManager.GET_META_DATA)
         for (appInfo in installedApps) {
             val pkg = appInfo.packageName
-            if (presetApps.contains(pkg)) continue
+            if (presetAppSet.contains(pkg)) continue
             // Chi lay ung dung co the phat nhac hoac do user them
             val isUserRegistered = userApps.contains(pkg)
             if (isUserRegistered || (appInfo.flags and ApplicationInfo.FLAG_SYSTEM == 0)) {
@@ -130,7 +131,7 @@ class EffectPriorityManager(private val context: Context) {
 
     // Bat hoac tat uu tien cho mot ung dung
     fun toggleAppPriority(pkg: String, enable: Boolean) {
-        val isPreset = presetApps.contains(pkg)
+        val isPreset = presetAppSet.contains(pkg)
         if (isPreset) {
             val excluded = getExcludedPresets()
             if (enable) {

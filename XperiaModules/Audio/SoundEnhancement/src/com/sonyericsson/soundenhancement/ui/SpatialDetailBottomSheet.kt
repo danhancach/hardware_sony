@@ -15,9 +15,11 @@ import com.sonyericsson.soundenhancement.backend.DseeController
 import com.sonyericsson.soundenhancement.backend.SpatialAudioController
 
 // Dialog tuy chinh chi tiet 360 Upmix theo phong cach M3 Expressive
-class SpatialDetailBottomSheet(
-    private val onProfileChanged: ((Int) -> Unit)? = null
-) : BottomSheetDialogFragment() {
+class SpatialDetailBottomSheet : BottomSheetDialogFragment() {
+
+    companion object {
+        const val RESULT_KEY = "spatial_detail_changed"
+    }
 
     private lateinit var modeManager: AudioModeManager
     private lateinit var spatialController: SpatialAudioController
@@ -76,6 +78,7 @@ class SpatialDetailBottomSheet(
 
             // Kich hoat 360 Upmix voi profile da chon sau khi DSEE da ngat
             modeTransition.schedule {
+                if (!isAdded) return@schedule
                 spatialController.setEnabled(true, profile)
                 modeManager.setCustomProfile(AudioConstants.KEY_DB_AUDIOEFFECT_CUSTOM_UPMIX_PROFILE, profile.toString())
                 modeManager.setCustomEffect(
@@ -83,8 +86,18 @@ class SpatialDetailBottomSheet(
                     upmix = true,
                     dsee = false
                 )
-                onProfileChanged?.invoke(profile)
+                parentFragmentManager.setFragmentResult(RESULT_KEY, Bundle.EMPTY)
             }
         }
+    }
+
+    override fun onDestroyView() {
+        modeTransition.cancel()
+        super.onDestroyView()
+    }
+
+    override fun onDestroy() {
+        modeTransition.cancel()
+        super.onDestroy()
     }
 }
