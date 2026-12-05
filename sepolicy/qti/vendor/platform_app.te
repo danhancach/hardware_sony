@@ -19,7 +19,6 @@ allow platform_app vendor_sysfs_graphics:dir search;
 allow platform_app vendor_sysfs_graphics:file { read open getattr };
 
 
-allow priv_app hal_miscta_service:service_manager find;
 allow priv_app hal_swiqi_service:service_manager find;
 allow priv_app_36 hal_swiqi_service:service_manager find;
 
