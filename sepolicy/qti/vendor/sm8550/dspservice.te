@@ -1,0 +1,4 @@
+# The PDX257 dspservice registers vendor.qti.hardware.dsp.IDspService/default
+# with the service manager instead of the HIDL instance.
+hal_attribute_service(vendor_hal_dspmanager, vendor_hal_dspmanager_aidlservice)
+binder_call(vendor_hal_dspmanager_server, servicemanager)

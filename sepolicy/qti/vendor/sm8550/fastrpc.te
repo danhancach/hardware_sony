@@ -1,0 +1,6 @@
+# The PDX257 FastRPC listeners wait for the secure FastRPC node with an
+# inotify watch on /dev/ (fastrpc_wait_for_secure_device).
+allow vendor_adsprpcd device:dir { read watch };
+allow vendor_audioadsprpcd device:dir { read watch };
+allow vendor_cdsprpcd device:dir { read watch };
+allow vendor_sensors device:dir { read watch };

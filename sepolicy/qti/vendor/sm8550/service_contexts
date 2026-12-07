@@ -1,0 +1,5 @@
+# IMapper 5 (stable-C) of the SM8550 display HAL; libui's Gralloc5 looks it up
+mapper/qti                                                            u:object_r:hal_graphics_mapper_service:s0
+
+# PDX257 DSP service
+vendor.qti.hardware.dsp.IDspService/default                           u:object_r:vendor_hal_dspmanager_aidlservice:s0
