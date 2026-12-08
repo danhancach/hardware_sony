@@ -30,9 +30,9 @@ class DolbyController(private val context: Context) {
         const val EXTRA_INTEGER_VALUE = "Integer Value"
         const val PERMISSION_DAXSERVICE = "com.dolby.permission.DAXSERVICE"
 
-        // Settings.Global keys cua DaxService
-        const val SETTING_DOLBY_STATE = "dlb_dap_state"
-        const val SETTING_DOLBY_PROFILE = "dlb_dap_profile"
+        // Settings.Global keys cua DaxService 1VII
+        const val SETTING_DOLBY_STATE = "dolby_dap_state"
+        const val SETTING_DOLBY_PROFILE = "dolby_dap_profile"
 
         // Cac Profile am thanh
         const val PROFILE_DYNAMIC = 0
