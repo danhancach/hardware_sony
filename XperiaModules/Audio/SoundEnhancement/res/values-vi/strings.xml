@@ -51,23 +51,25 @@
     <string name="sound_enhance_wind_nr_summary">Giảm tạp âm gió vào micrô khi ghi âm hoặc quay video</string>
 
     <string name="sound_enhance_threesixty_headphones_hint">360 Upmix hoạt động khi kết nối tai nghe (có dây hoặc Bluetooth).</string>
-    <string name="sound_enhance_dolby_custom_section_title">Tùy chỉnh chi tiết</string>
+    <string name="sound_enhance_dolby_section_title">Điều chỉnh âm thanh</string>
     <string name="sound_enhance_dolby_ieq_title">Bộ cân bằng thông minh</string>
     <string name="sound_enhance_dolby_ieq_off">Tắt</string>
     <string name="sound_enhance_dolby_ieq_bright">Sáng rõ</string>
     <string name="sound_enhance_dolby_ieq_balanced">Cân bằng</string>
     <string name="sound_enhance_dolby_ieq_warm">Ấm áp</string>
-    <string name="sound_enhance_dolby_de_title">Tăng cường giọng thoại</string>
+    <string name="sound_enhance_dolby_de_title">Làm rõ lời thoại</string>
     <string name="sound_enhance_dolby_de_off">Tắt</string>
     <string name="sound_enhance_dolby_de_level">Mức %1$d</string>
     <string name="sound_enhance_dolby_geq_title">Bộ cân bằng đồ họa</string>
     <string name="sound_enhance_dolby_geq_reset">Đặt lại</string>
+    <string name="sound_enhance_dolby_vl_title">Cân bằng âm lượng</string>
+    <string name="sound_enhance_dolby_reset_profile">Đặt lại cấu hình</string>
 
     <!-- Profiles -->
     <string name="sound_enhance_profile_dynamic">Sống động</string>
     <string name="sound_enhance_profile_movie">Phim ảnh</string>
     <string name="sound_enhance_profile_music">Âm nhạc</string>
-    <string name="sound_enhance_profile_custom">Tùy chỉnh</string>
+    <string name="sound_enhance_profile_voice">Giọng nói</string>
 
     <string name="sound_enhance_upmix_auto">Tự động</string>
     <string name="sound_enhance_upmix_cinema">Rạp chiếu</string>

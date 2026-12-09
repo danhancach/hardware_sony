@@ -66,204 +66,258 @@
             <!-- RadioGroup chon Profile Dolby -->
             <RadioGroup
                 android:id="@+id/rg_dolby_profile"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
-
-            <com.google.android.material.radiobutton.MaterialRadioButton
-                android:id="@+id/rb_dolby_dynamic"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:text="@string/sound_enhance_profile_dynamic"
-                android:textAppearance="@style/TextAppearance.Material3.BodyLarge" />
+                android:orientation="vertical">
 
-            <com.google.android.material.radiobutton.MaterialRadioButton
-                android:id="@+id/rb_dolby_movie"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:text="@string/sound_enhance_profile_movie"
-                android:textAppearance="@style/TextAppearance.Material3.BodyLarge" />
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/rb_dolby_dynamic"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:text="@string/sound_enhance_profile_dynamic"
+                    android:textAppearance="@style/TextAppearance.Material3.BodyLarge" />
 
-            <com.google.android.material.radiobutton.MaterialRadioButton
-                android:id="@+id/rb_dolby_music"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:text="@string/sound_enhance_profile_music"
-                android:textAppearance="@style/TextAppearance.Material3.BodyLarge" />
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/rb_dolby_movie"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:text="@string/sound_enhance_profile_movie"
+                    android:textAppearance="@style/TextAppearance.Material3.BodyLarge" />
 
-            <com.google.android.material.radiobutton.MaterialRadioButton
-                android:id="@+id/rb_dolby_custom"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:minHeight="48dp"
-                android:text="@string/sound_enhance_profile_custom"
-                android:textAppearance="@style/TextAppearance.Material3.BodyLarge" />
-        </RadioGroup>
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/rb_dolby_music"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:text="@string/sound_enhance_profile_music"
+                    android:textAppearance="@style/TextAppearance.Material3.BodyLarge" />
 
-        <!-- Khung chua cum dieu khien Custom kem overlay khi bi vo hieu hoa -->
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp">
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/rb_dolby_voice"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:text="@string/sound_enhance_profile_voice"
+                    android:textAppearance="@style/TextAppearance.Material3.BodyLarge" />
+            </RadioGroup>
 
-            <!-- Khung dieu khien nang cao cho Profile Custom -->
+            <!-- Cum dieu khien per-profile dung chung -->
             <LinearLayout
                 android:id="@+id/layout_dolby_custom_controls"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
                 android:orientation="vertical">
 
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:layout_marginBottom="16dp"
+                    android:layout_marginBottom="12dp"
                     android:background="?attr/colorOutlineVariant" />
 
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/sound_enhance_dolby_section_title"
+                        android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                        android:textColor="?android:attr/textColorPrimary"
+                        android:textStyle="bold" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_reset_profile"
+                        style="@style/Widget.Material3.Button.IconButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="@string/sound_enhance_dolby_reset_profile"
+                        app:icon="@drawable/ic_reset_ccw"
+                        app:iconTint="?attr/colorPrimary" />
+                </LinearLayout>
+
                 <!-- Muc 1: Bo can bang thong minh (IEQ) -->
-                <TextView
+                <LinearLayout
+                    android:id="@+id/row_dolby_ieq"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/sound_enhance_dolby_ieq_title"
-                    android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
-                    android:textColor="?android:attr/textColorPrimary" />
+                    android:orientation="vertical">
 
-                <com.xperia.settings.ui.XperiaNestedHorizontalAxisGuard
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp">
-
-                    <HorizontalScrollView
+                    <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:overScrollMode="never"
-                        android:scrollbars="none">
+                        android:text="@string/sound_enhance_dolby_ieq_title"
+                        android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                        android:textColor="?android:attr/textColorPrimary" />
 
-                    <com.google.android.material.chip.ChipGroup
-                        android:id="@+id/cg_dolby_ieq"
-                        android:layout_width="wrap_content"
+                    <com.xperia.settings.ui.XperiaNestedHorizontalAxisGuard
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        app:selectionRequired="true"
-                        app:singleLine="true"
-                        app:singleSelection="true">
+                        android:layout_marginTop="8dp">
 
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chip_ieq_off"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/sound_enhance_dolby_ieq_off" />
+                        <HorizontalScrollView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:overScrollMode="never"
+                            android:scrollbars="none">
 
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chip_ieq_bright"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/sound_enhance_dolby_ieq_bright" />
+                            <com.google.android.material.chip.ChipGroup
+                                android:id="@+id/cg_dolby_ieq"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                app:selectionRequired="true"
+                                app:singleLine="true"
+                                app:singleSelection="true">
 
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chip_ieq_balanced"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/sound_enhance_dolby_ieq_balanced" />
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chip_ieq_off"
+                                    style="@style/Widget.Material3.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/sound_enhance_dolby_ieq_off" />
 
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chip_ieq_warm"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/sound_enhance_dolby_ieq_warm" />
-                </com.google.android.material.chip.ChipGroup>
-            </HorizontalScrollView>
-                </com.xperia.settings.ui.XperiaNestedHorizontalAxisGuard>
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chip_ieq_bright"
+                                    style="@style/Widget.Material3.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/sound_enhance_dolby_ieq_bright" />
 
-            <!-- Muc 2: Tang cuong giong thoai (Dialogue Enhancer) -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chip_ieq_balanced"
+                                    style="@style/Widget.Material3.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/sound_enhance_dolby_ieq_balanced" />
 
-                <TextView
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/sound_enhance_dolby_de_title"
-                    android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
-                    android:textColor="?android:attr/textColorPrimary" />
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chip_ieq_warm"
+                                    style="@style/Widget.Material3.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/sound_enhance_dolby_ieq_warm" />
+                            </com.google.android.material.chip.ChipGroup>
+                        </HorizontalScrollView>
+                    </com.xperia.settings.ui.XperiaNestedHorizontalAxisGuard>
+                </LinearLayout>
 
-                <TextView
-                    android:id="@+id/tv_de_value"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/sound_enhance_dolby_de_off"
-                    android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
-                    android:textColor="?attr/colorPrimary" />
-            </LinearLayout>
-
-            <com.xperia.settings.ui.XperiaNestedHorizontalAxisGuard
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp">
-
-                <com.google.android.material.slider.Slider
-                    android:id="@+id/slider_de"
+                <!-- Muc 2: Lam ro loi thoai (Dialogue Enhancer, 0..9, chi Movie/Voice) -->
+                <LinearLayout
+                    android:id="@+id/row_dolby_de"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:stepSize="1.0"
-                    android:valueFrom="0.0"
-                    android:valueTo="6.0" />
+                    android:layout_marginTop="20dp"
+                    android:orientation="vertical">
 
-            </com.xperia.settings.ui.XperiaNestedHorizontalAxisGuard>
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
 
-            <!-- Muc 3: Bo can bang do hoa (Graphic Equalizer - 10 dai tan) -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/sound_enhance_dolby_de_title"
+                            android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                            android:textColor="?android:attr/textColorPrimary" />
 
-                <TextView
-                    android:layout_width="0dp"
+                        <TextView
+                            android:id="@+id/tv_de_value"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/sound_enhance_dolby_de_off"
+                            android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
+                            android:textColor="?attr/colorPrimary" />
+                    </LinearLayout>
+
+                    <com.xperia.settings.ui.XperiaNestedHorizontalAxisGuard
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp">
+
+                        <com.google.android.material.slider.Slider
+                            android:id="@+id/slider_de"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:stepSize="1.0"
+                            android:valueFrom="0.0"
+                            android:valueTo="9.0" />
+                    </com.xperia.settings.ui.XperiaNestedHorizontalAxisGuard>
+                </LinearLayout>
+
+                <!-- Muc 3: Can bang am luong (Volume Leveler) -->
+                <LinearLayout
+                    android:id="@+id/row_dolby_vl"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/sound_enhance_dolby_geq_title"
-                    android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
-                    android:textColor="?android:attr/textColorPrimary" />
+                    android:layout_marginTop="12dp"
+                    android:background="?attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:minHeight="48dp"
+                    android:orientation="horizontal">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btn_reset_geq"
-                    style="@style/Widget.Material3.Button.TextButton"
-                    android:layout_width="wrap_content"
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/sound_enhance_dolby_vl_title"
+                        android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                        android:textColor="?android:attr/textColorPrimary" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switch_volume_leveler"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:clickable="false"
+                        android:focusable="false" />
+                </LinearLayout>
+
+                <!-- Muc 4: Bo can bang do hoa (Graphic Equalizer - 10 dai tan) -->
+                <LinearLayout
+                    android:id="@+id/row_dolby_geq"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/sound_enhance_dolby_geq_reset" />
+                    android:layout_marginTop="16dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/sound_enhance_dolby_geq_title"
+                        android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                        android:textColor="?android:attr/textColorPrimary" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btn_reset_geq"
+                        style="@style/Widget.Material3.Button.IconButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="@string/sound_enhance_dolby_geq_reset"
+                        app:icon="@drawable/ic_reset_ccw"
+                        app:iconTint="?attr/colorPrimary" />
+                </LinearLayout>
+
+                <com.sonyericsson.soundenhancement.ui.DolbyGeqView
+                    android:id="@+id/dolby_geq_view"
+                    android:layout_width="match_parent"
+                    android:layout_height="195dp"
+                    android:layout_marginTop="4dp" />
+
             </LinearLayout>
 
-            <com.sonyericsson.soundenhancement.ui.DolbyGeqView
-                android:id="@+id/dolby_geq_view"
-                android:layout_width="match_parent"
-                android:layout_height="195dp"
-                android:layout_marginTop="4dp" />
-
         </LinearLayout>
-
-        <!-- Lop overlay bat touch khi o profile khong phai Custom -->
-        <View
-            android:id="@+id/overlay_dolby_custom_disabled"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="@android:color/transparent"
-            android:clickable="true"
-            android:focusable="true"
-            android:visibility="gone" />
-
-    </FrameLayout>
-
-    </LinearLayout>
-</androidx.core.widget.NestedScrollView>
+    </androidx.core.widget.NestedScrollView>
 </LinearLayout>

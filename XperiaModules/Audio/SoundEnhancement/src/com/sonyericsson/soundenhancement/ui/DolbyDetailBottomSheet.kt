@@ -13,12 +13,15 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.RadioGroup
 import android.widget.TextView
+import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.ChipGroup
+import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.slider.Slider
 import com.sonyericsson.soundenhancement.R
 import com.sonyericsson.soundenhancement.backend.AudioConstants
@@ -55,15 +58,14 @@ internal fun configureSoundBottomSheetDialog(
     dialog.setOnShowListener {
         val bottomSheet = dialog.findViewById<FrameLayout>(com.google.android.material.R.id.design_bottom_sheet)
             ?: return@setOnShowListener
-        // Gan nen phu tran xuong tan day man hinh, bao trum ca thanh dieu huong cu chi
-        bottomSheet.setBackgroundResource(R.drawable.sound_dialog_bg)
+        applySheetBackground(bottomSheet)
+        applyNavigationBarInset(bottomSheet)
 
         val behavior = BottomSheetBehavior.from(bottomSheet)
         behavior.isFitToContents = true
         behavior.isShouldRemoveExpandedCorners = false
         behavior.skipCollapsed = true
 
-        // Gioi han chieu cao toi da duoi status bar de khong de len status bar va giu nguyen bo goc 28dp
         val windowHeight = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             dialog.window?.windowManager?.currentWindowMetrics?.bounds?.height()
                 ?: resources.displayMetrics.heightPixels
@@ -93,7 +95,41 @@ internal fun configureSoundBottomSheetDialog(
     }
 }
 
-// Dialog tuy chinh chi tiet Dolby Sound va cac thiet lap chuyen sau theo phong cach Material 3 Expressive
+// Gan nen sheet theo dung theme cua view noi dung. Neu dung setBackgroundResource thi mau
+// duoc resolve theo theme dialog nen vung padding nav bar phia duoi sheet bi toi hon than sheet.
+private fun applySheetBackground(bottomSheet: FrameLayout) {
+    val contentBackground = bottomSheet.getChildAt(0)?.background
+    val cloned = contentBackground?.constantState?.newDrawable()
+    if (cloned == null) {
+        bottomSheet.setBackgroundResource(R.drawable.sound_dialog_bg)
+        return
+    }
+    // Bo tint cua style (backgroundTint) de mau clone khong bi phu them
+    ViewCompat.setBackgroundTintList(bottomSheet, null)
+    bottomSheet.background = cloned
+}
+
+// Day inset nav bar xuong view noi dung thay vi de BottomSheetBehavior cat bot day sheet.
+// Nho vay nen sheet phu kin toi day man hinh, khong con dai scrim toi o thanh gesture.
+private fun applyNavigationBarInset(bottomSheet: FrameLayout) {
+    val content = bottomSheet.getChildAt(0) ?: return
+    val baseBottom = content.paddingBottom
+    fun applyInset(navBottom: Int) {
+        content.setPadding(content.paddingLeft, content.paddingTop, content.paddingRight, baseBottom + navBottom)
+    }
+    val initialBottom = bottomSheet.rootWindowInsets
+        ?.getInsets(android.view.WindowInsets.Type.navigationBars())?.bottom
+        ?: 0
+    bottomSheet.setPadding(0, 0, 0, 0)
+    applyInset(initialBottom)
+    ViewCompat.setOnApplyWindowInsetsListener(bottomSheet) { view, insets ->
+        view.setPadding(0, 0, 0, 0)
+        applyInset(insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom)
+        insets
+    }
+}
+
+// Dialog tuy chinh Dolby Sound dung chung control per-profile theo stack 1VII
 class DolbyDetailBottomSheet : BottomSheetDialogFragment() {
 
     companion object {
@@ -103,6 +139,20 @@ class DolbyDetailBottomSheet : BottomSheetDialogFragment() {
 
     private lateinit var modeManager: AudioModeManager
     private lateinit var dolbyController: DolbyController
+    private lateinit var radioGroup: RadioGroup
+    private lateinit var rowIeq: LinearLayout
+    private lateinit var chipGroupIeq: ChipGroup
+    private lateinit var rowDe: LinearLayout
+    private lateinit var rowGeq: LinearLayout
+    private lateinit var tvDeValue: TextView
+    private lateinit var sliderDe: Slider
+    private lateinit var rowVl: LinearLayout
+    private lateinit var switchVl: MaterialSwitch
+    private lateinit var btnResetProfile: MaterialButton
+    private lateinit var btnResetGeq: MaterialButton
+    private lateinit var dolbyGeqView: DolbyGeqView
+
+    private var isSyncingUi = false
     private val geqHandler = Handler(Looper.getMainLooper())
     private var pendingGeqGains: FloatArray? = null
     private val applyGeqRunnable = Runnable {
@@ -124,7 +174,7 @@ class DolbyDetailBottomSheet : BottomSheetDialogFragment() {
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View? {
         return inflater.inflate(R.layout.bottom_sheet_dolby_detail, container, false)
     }
@@ -135,199 +185,185 @@ class DolbyDetailBottomSheet : BottomSheetDialogFragment() {
         modeManager = AudioModeManager(ctx)
         dolbyController = DolbyController.getInstance(ctx)
 
-        val radioGroup = view.findViewById<RadioGroup>(R.id.rg_dolby_profile)
-        val layoutCustomControls = view.findViewById<LinearLayout>(R.id.layout_dolby_custom_controls)
-        val overlayDisabled = view.findViewById<View>(R.id.overlay_dolby_custom_disabled)
+        radioGroup = view.findViewById(R.id.rg_dolby_profile)
+        rowIeq = view.findViewById(R.id.row_dolby_ieq)
+        chipGroupIeq = view.findViewById(R.id.cg_dolby_ieq)
+        rowDe = view.findViewById(R.id.row_dolby_de)
+        rowGeq = view.findViewById(R.id.row_dolby_geq)
+        tvDeValue = view.findViewById(R.id.tv_de_value)
+        sliderDe = view.findViewById(R.id.slider_de)
+        rowVl = view.findViewById(R.id.row_dolby_vl)
+        switchVl = view.findViewById(R.id.switch_volume_leveler)
+        btnResetProfile = view.findViewById(R.id.btn_reset_profile)
+        btnResetGeq = view.findViewById(R.id.btn_reset_geq)
+        dolbyGeqView = view.findViewById(R.id.dolby_geq_view)
 
-        // IEQ
-        val chipGroupIeq = view.findViewById<ChipGroup>(R.id.cg_dolby_ieq)
+        reloadFromProfile()
+        setupListeners()
+    }
 
-        // Dialogue Enhancer
-        val tvDeValue = view.findViewById<TextView>(R.id.tv_de_value)
-        val sliderDe = view.findViewById<Slider>(R.id.slider_de)
-
-        // GEQ
-        val btnResetGeq = view.findViewById<MaterialButton>(R.id.btn_reset_geq)
-        val dolbyGeqView = view.findViewById<DolbyGeqView>(R.id.dolby_geq_view)
-
-        // 1. Doc profile hien tai
-        val currentProfile = readCurrentProfile()
-        when (currentProfile) {
-            DolbyController.PROFILE_MOVIE -> radioGroup.check(R.id.rb_dolby_movie)
-            DolbyController.PROFILE_MUSIC -> radioGroup.check(R.id.rb_dolby_music)
-            DolbyController.PROFILE_CUSTOM -> radioGroup.check(R.id.rb_dolby_custom)
-            else -> radioGroup.check(R.id.rb_dolby_dynamic)
-        }
-
-        // 2. Khoi tao trang thai cho cum dieu khien Custom
-        initIeqControls(chipGroupIeq)
-        initDialogueEnhancerControls(tvDeValue, sliderDe)
-        initGeqControls(dolbyGeqView, btnResetGeq)
-
-        // Cap nhat trang thai kich hoat/vo hieu hoa ban dau (khong animate)
-        updateCustomControlsState(
-            isCustom = (currentProfile == DolbyController.PROFILE_CUSTOM),
-            layoutCustomControls = layoutCustomControls,
-            overlayDisabled = overlayDisabled,
-            chipGroupIeq = chipGroupIeq,
-            sliderDe = sliderDe,
-            dolbyGeqView = dolbyGeqView,
-            btnResetGeq = btnResetGeq,
-            animate = false
-        )
-
-        // Khi nguoi dung cham vao cum tuy chinh luc dang bi vo hieu hoa, tu dong chon Tuy chinh
-        overlayDisabled.setOnClickListener {
-            radioGroup.check(R.id.rb_dolby_custom)
-        }
-
-        // 3. Lang nghe thay doi Profile
+    private fun setupListeners() {
         radioGroup.setOnCheckedChangeListener { _, checkedId ->
+            if (isSyncingUi) return@setOnCheckedChangeListener
             val profile = when (checkedId) {
                 R.id.rb_dolby_movie -> DolbyController.PROFILE_MOVIE
                 R.id.rb_dolby_music -> DolbyController.PROFILE_MUSIC
-                R.id.rb_dolby_custom -> DolbyController.PROFILE_CUSTOM
+                R.id.rb_dolby_voice -> DolbyController.PROFILE_VOICE
                 else -> DolbyController.PROFILE_DYNAMIC
             }
             if (dolbyController.getProfile() == profile) {
                 return@setOnCheckedChangeListener
             }
+            geqHandler.removeCallbacks(applyGeqRunnable)
+            pendingGeqGains = null
+
             dolbyController.setProfile(profile)
             modeManager.setCustomProfile(AudioConstants.KEY_DB_AUDIOEFFECT_CUSTOM_DOLBY_PROFILE, profile.toString())
-
-            // Hieu ung chuyen doi trang thai kich hoat hoac vo hieu hoa cum dieu khien Custom
-            val isCustom = (profile == DolbyController.PROFILE_CUSTOM)
-            updateCustomControlsState(
-                isCustom = isCustom,
-                layoutCustomControls = layoutCustomControls,
-                overlayDisabled = overlayDisabled,
-                chipGroupIeq = chipGroupIeq,
-                sliderDe = sliderDe,
-                dolbyGeqView = dolbyGeqView,
-                btnResetGeq = btnResetGeq,
-                animate = true
-            )
-
+            reloadFromProfile()
             parentFragmentManager.setFragmentResult(RESULT_KEY, Bundle.EMPTY)
         }
-    }
 
-    private fun updateCustomControlsState(
-        isCustom: Boolean,
-        layoutCustomControls: View,
-        overlayDisabled: View,
-        chipGroupIeq: ChipGroup,
-        sliderDe: Slider,
-        dolbyGeqView: DolbyGeqView,
-        btnResetGeq: MaterialButton,
-        animate: Boolean
-    ) {
-        overlayDisabled.visibility = if (isCustom) View.GONE else View.VISIBLE
-
-        val targetAlpha = if (isCustom) 1.0f else 0.38f
-        if (animate) {
-            layoutCustomControls.animate()
-                .alpha(targetAlpha)
-                .setDuration(220)
-                .start()
-        } else {
-            layoutCustomControls.alpha = targetAlpha
-        }
-
-        chipGroupIeq.isEnabled = isCustom
-        for (i in 0 until chipGroupIeq.childCount) {
-            chipGroupIeq.getChildAt(i).isEnabled = isCustom
-        }
-        sliderDe.isEnabled = isCustom
-        dolbyGeqView.isEnabled = isCustom
-        btnResetGeq.isEnabled = isCustom
-    }
-
-    private fun initIeqControls(chipGroup: ChipGroup) {
-        val currentIeq = dolbyController.getIeqPreset()
-        when (currentIeq) {
-            DolbyController.IEQ_BRIGHT -> chipGroup.check(R.id.chip_ieq_bright)
-            DolbyController.IEQ_BALANCED -> chipGroup.check(R.id.chip_ieq_balanced)
-            DolbyController.IEQ_WARM -> chipGroup.check(R.id.chip_ieq_warm)
-            else -> chipGroup.check(R.id.chip_ieq_off)
-        }
-
-        chipGroup.setOnCheckedStateChangeListener { group, checkedIds ->
-            // Luon dam bao co dung mot the duoc chon; neu uncheck thi tu dong quay ve the Tat
+        chipGroupIeq.setOnCheckedStateChangeListener { group, checkedIds ->
+            if (isSyncingUi) return@setOnCheckedStateChangeListener
             if (checkedIds.isEmpty()) {
                 group.check(R.id.chip_ieq_off)
                 return@setOnCheckedStateChangeListener
             }
-            val selectedId = checkedIds.first()
-            val preset = when (selectedId) {
+            val preset = when (checkedIds.first()) {
                 R.id.chip_ieq_bright -> DolbyController.IEQ_BRIGHT
                 R.id.chip_ieq_balanced -> DolbyController.IEQ_BALANCED
                 R.id.chip_ieq_warm -> DolbyController.IEQ_WARM
                 else -> DolbyController.IEQ_OFF
             }
-            if (dolbyController.getIeqPreset() == preset) {
-                return@setOnCheckedStateChangeListener
+            if (dolbyController.getIeqPreset() != preset) {
+                dolbyController.setIeqPreset(preset)
             }
-            dolbyController.setIeqPreset(preset)
+        }
+
+        sliderDe.addOnChangeListener { _, value, fromUser ->
+            if (!fromUser || isSyncingUi) return@addOnChangeListener
+            val level = value.toInt()
+            updateDeText(level)
+            dolbyController.setDialogueEnhancerLevel(level)
+        }
+
+        rowVl.setOnClickListener {
+            if (isSyncingUi) return@setOnClickListener
+            val next = !switchVl.isChecked
+            switchVl.isChecked = next
+            dolbyController.setVolumeLevelerEnabled(next)
+        }
+
+        btnResetProfile.setOnClickListener {
+            geqHandler.removeCallbacks(applyGeqRunnable)
+            pendingGeqGains = null
+            dolbyController.resetProfileSettings()
+            reloadFromProfile()
+            parentFragmentManager.setFragmentResult(RESULT_KEY, Bundle.EMPTY)
+        }
+
+        dolbyGeqView.onGainsChangedListener = { newGains ->
+            if (!isSyncingUi) {
+                val wasPending = pendingGeqGains != null
+                pendingGeqGains = newGains
+                if (!wasPending) {
+                    geqHandler.postDelayed(applyGeqRunnable, GEQ_THROTTLE_MS)
+                }
+            }
+        }
+
+        dolbyGeqView.onGainsCommittedListener = { finalGains ->
+            if (!isSyncingUi) {
+                geqHandler.removeCallbacks(applyGeqRunnable)
+                pendingGeqGains = null
+                dolbyController.setGeqBandGains(finalGains)
+            }
+        }
+
+        btnResetGeq.setOnClickListener {
+            geqHandler.removeCallbacks(applyGeqRunnable)
+            pendingGeqGains = null
+            dolbyGeqView.resetGains()
         }
     }
 
-    private fun initDialogueEnhancerControls(tvValue: TextView, slider: Slider) {
-        val currentAmount = dolbyController.getDialogueEnhancerAmount()
-        slider.value = currentAmount.toFloat()
-        updateDeText(tvValue, currentAmount)
-
-        slider.addOnChangeListener { _, value, fromUser ->
-            if (fromUser) {
-                val intVal = value.toInt()
-                updateDeText(tvValue, intVal)
-                dolbyController.setDialogueEnhancerAmount(intVal)
+    // Doc trang thai tu DSP cua profile dang chon va dong bo toan bo control
+    private fun reloadFromProfile() {
+        isSyncingUi = true
+        try {
+            val profile = readCurrentProfile()
+            when (profile) {
+                DolbyController.PROFILE_MOVIE -> radioGroup.check(R.id.rb_dolby_movie)
+                DolbyController.PROFILE_MUSIC -> radioGroup.check(R.id.rb_dolby_music)
+                DolbyController.PROFILE_VOICE -> radioGroup.check(R.id.rb_dolby_voice)
+                else -> radioGroup.check(R.id.rb_dolby_dynamic)
             }
+
+            applyProfileCapabilities(profile)
+
+            // Profile khong ho tro GEQ thi tat han bo can bang do hoa tren DSP
+            if (!DolbyController.supportsGeq(profile)) {
+                dolbyController.setGeqEnabled(false, profile)
+            }
+
+            when (dolbyController.getIeqPreset()) {
+                DolbyController.IEQ_BRIGHT -> chipGroupIeq.check(R.id.chip_ieq_bright)
+                DolbyController.IEQ_BALANCED -> chipGroupIeq.check(R.id.chip_ieq_balanced)
+                DolbyController.IEQ_WARM -> chipGroupIeq.check(R.id.chip_ieq_warm)
+                else -> chipGroupIeq.check(R.id.chip_ieq_off)
+            }
+
+            val deLevel = dolbyController.getDialogueEnhancerLevel().toFloat()
+            sliderDe.value = deLevel.coerceIn(sliderDe.valueFrom, sliderDe.valueTo)
+            updateDeText(deLevel.toInt())
+
+            switchVl.isChecked = dolbyController.isVolumeLevelerEnabled()
+            dolbyGeqView.setBandGains(dolbyController.getGeqBandGains())
+        } finally {
+            isSyncingUi = false
         }
     }
 
-    private fun updateDeText(tvValue: TextView, amount: Int) {
-        if (amount == 0) {
-            tvValue.setText(R.string.sound_enhance_dolby_de_off)
+    // Bat/xam control theo nang luc cua profile (Dynamic/Voice xam GEQ; Dynamic/Music xam DE)
+    private fun applyProfileCapabilities(profile: Int) {
+        val ieqSupported = DolbyController.supportsIeq(profile)
+        setSectionEnabled(rowIeq, ieqSupported, chipGroupIeq)
+        for (i in 0 until chipGroupIeq.childCount) {
+            chipGroupIeq.getChildAt(i).isEnabled = ieqSupported
+        }
+
+        val deSupported = DolbyController.supportsDialogueEnhancer(profile)
+        setSectionEnabled(rowDe, deSupported, sliderDe)
+
+        val geqSupported = DolbyController.supportsGeq(profile)
+        setSectionEnabled(rowGeq, geqSupported, dolbyGeqView, btnResetGeq)
+    }
+
+    private fun setSectionEnabled(container: View, enabled: Boolean, vararg interactiveViews: View) {
+        container.isEnabled = enabled
+        container.alpha = if (enabled) 1.0f else 0.38f
+        for (child in interactiveViews) {
+            child.isEnabled = enabled
+        }
+    }
+
+    private fun updateDeText(level: Int) {
+        if (level <= 0) {
+            tvDeValue.setText(R.string.sound_enhance_dolby_de_off)
         } else {
-            tvValue.text = getString(R.string.sound_enhance_dolby_de_level, amount)
-        }
-    }
-
-    private fun initGeqControls(geqView: DolbyGeqView, btnReset: MaterialButton) {
-        val currentGains = dolbyController.getGeqBandGains()
-        geqView.setBandGains(currentGains)
-
-        geqView.onGainsChangedListener = { newGains ->
-            val wasPending = pendingGeqGains != null
-            pendingGeqGains = newGains
-            if (!wasPending) {
-                geqHandler.postDelayed(applyGeqRunnable, GEQ_THROTTLE_MS)
-            }
-        }
-
-        geqView.onGainsCommittedListener = { finalGains ->
-            geqHandler.removeCallbacks(applyGeqRunnable)
-            pendingGeqGains = null
-            dolbyController.setGeqBandGains(finalGains)
-        }
-
-        btnReset.setOnClickListener {
-            geqHandler.removeCallbacks(applyGeqRunnable)
-            pendingGeqGains = null
-            geqView.resetGains()
+            tvDeValue.text = getString(R.string.sound_enhance_dolby_de_level, level)
         }
     }
 
     private fun readCurrentProfile(): Int {
         val current = dolbyController.getProfile()
-        if (current in 0..3) return current
+        if (current in 0 until DolbyController.PROFILE_COUNT) return current
 
         var profile = DolbyController.PROFILE_DYNAMIC
         try {
             val uri = android.net.Uri.parse(AudioConstants.URI_EXTAUDIO_INFO)
             requireContext().contentResolver.query(
-                uri, null, "feature='${AudioConstants.SELECTION_CUSTOM_PROFILE}'", null, null
+                uri, null, "feature='${AudioConstants.SELECTION_CUSTOM_PROFILE}'", null, null,
             )?.use { cursor ->
                 val nameIndex = cursor.getColumnIndex("key_name")
                 val valueIndex = cursor.getColumnIndex("key_value")
@@ -341,8 +377,7 @@ class DolbyDetailBottomSheet : BottomSheetDialogFragment() {
                     }
                 }
             }
-        } catch (e: Exception) {
-            // Bo qua loi
+        } catch (_: Exception) {
         }
         return profile
     }

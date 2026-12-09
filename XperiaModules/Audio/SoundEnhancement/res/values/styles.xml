@@ -36,7 +36,7 @@
         <item name="shapeAppearance">@style/ShapeAppearance.SoundEnhancement.BottomSheet</item>
         <item name="shapeAppearanceOverlay">@null</item>
         <item name="shouldRemoveExpandedCorners">false</item>
-        <item name="paddingBottomSystemWindowInsets">true</item>
+        <item name="paddingBottomSystemWindowInsets">false</item>
     </style>
 
     <style name="ShapeAppearance.SoundEnhancement.BottomSheet" parent="">

@@ -51,7 +51,7 @@
     <string name="sound_enhance_wind_nr_summary">Reduces microphone wind noise when recording audio or video</string>
 
     <string name="sound_enhance_threesixty_headphones_hint">360 Upmix is active when headphones are connected (wired or Bluetooth).</string>
-    <string name="sound_enhance_dolby_custom_section_title">Custom settings</string>
+    <string name="sound_enhance_dolby_section_title">Sound adjustments</string>
     <string name="sound_enhance_dolby_ieq_title">Intelligent Equalizer</string>
     <string name="sound_enhance_dolby_ieq_off">Off</string>
     <string name="sound_enhance_dolby_ieq_bright">Bright</string>
@@ -62,12 +62,14 @@
     <string name="sound_enhance_dolby_de_level">Level %1$d</string>
     <string name="sound_enhance_dolby_geq_title">Graphic Equalizer</string>
     <string name="sound_enhance_dolby_geq_reset">Reset</string>
+    <string name="sound_enhance_dolby_vl_title">Volume Leveler</string>
+    <string name="sound_enhance_dolby_reset_profile">Reset profile</string>
 
     <!-- Profiles -->
     <string name="sound_enhance_profile_dynamic">Dynamic</string>
     <string name="sound_enhance_profile_movie">Movie</string>
     <string name="sound_enhance_profile_music">Music</string>
-    <string name="sound_enhance_profile_custom">Custom</string>
+    <string name="sound_enhance_profile_voice">Voice</string>
 
     <string name="sound_enhance_upmix_auto">Auto</string>
     <string name="sound_enhance_upmix_cinema">Cinema</string>
