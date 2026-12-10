@@ -171,6 +171,7 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
         modeManager = AudioModeManager(ctx)
         dolbyController = DolbyController.getInstance(ctx)
         dseeController = DseeController(ctx)
+        dseeController.restoreEffect()
         spatialController = SpatialAudioController(ctx)
         windController = WindNoiseController(ctx)
         priorityManager = EffectPriorityManager(ctx)

@@ -4,10 +4,39 @@ import android.content.Context
 import android.media.AudioManager
 import android.util.Log
 
-// Dieu khien DSEE Ultimate / DSEE-HX
+// Dieu khien DSEE Ultimate (state qua AudioManager + DSP qua AIDL DseeEffect)
 class DseeController(context: Context) {
 
     private val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+
+    companion object {
+        private const val TAG = "DseeEffect"
+        private val effectLock = Any()
+        private var sharedEffect: DseeEffect? = null
+
+        private fun syncEffectLocked(enabled: Boolean) {
+            if (enabled) {
+                try {
+                    val eff = sharedEffect ?: DseeEffect(0).also {
+                        sharedEffect = it
+                        Log.i(TAG, "created DseeEffect id=${it.id} on session 0")
+                    }
+                    eff.enable(true)
+                } catch (e: Exception) {
+                    Log.w(TAG, "khong tao/bat duoc DseeEffect: ${e.message}")
+                    sharedEffect?.releaseSafe()
+                    sharedEffect = null
+                }
+            } else {
+                val eff = sharedEffect
+                sharedEffect = null
+                if (eff != null) {
+                    eff.enable(false)
+                    eff.releaseSafe()
+                }
+            }
+        }
+    }
 
     // Doc trang thai DSEE
     fun isEnabled(): Boolean {
@@ -27,10 +56,27 @@ class DseeController(context: Context) {
 
     // Bat hoac tat DSEE
     fun setEnabled(enabled: Boolean) {
-        if (isEnabled() == enabled) {
-            return
+        if (isEnabled() != enabled) {
+            val stateStr = if (enabled) "1" else "0"
+            audioManager.setParameters("${AudioConstants.PARAM_DSEE_HX_STATE}=$stateStr")
         }
-        val stateStr = if (enabled) "1" else "0"
-        audioManager.setParameters("${AudioConstants.PARAM_DSEE_HX_STATE}=$stateStr")
+        synchronized(effectLock) {
+            syncEffectLocked(enabled)
+        }
+    }
+
+    // Khoi phuc AIDL effect khi khoi tao UI neu DSEE dang bat
+    fun restoreEffect() {
+        if (isEnabled()) {
+            // Mirror dsee_hx_state vao AudioFlinger khi SE khoi dong lai
+            try {
+                audioManager.setParameters("${AudioConstants.PARAM_DSEE_HX_STATE}=1")
+            } catch (e: Exception) {
+                Log.w(AudioConstants.TAG, "Loi mirror DSEE state: ${e.message}")
+            }
+            synchronized(effectLock) {
+                syncEffectLocked(true)
+            }
+        }
     }
 }
