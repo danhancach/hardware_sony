@@ -20,7 +20,10 @@ open class SoundSettingsActivity : XperiaCollapsingToolbarBaseActivity() {
             supportFragmentManager.beginTransaction()
                 .replace(
                     contentFrame,
-                    SoundSettingsFragment.newInstance(isQsTileSpeakerMonoIntent(intent)),
+                    SoundSettingsFragment.newInstance(
+                        isQsTileSpeakerMonoIntent(intent),
+                        isWindNrPanelIntent(intent),
+                    ),
                     TAG,
                 )
                 .commit()
@@ -30,16 +33,24 @@ open class SoundSettingsActivity : XperiaCollapsingToolbarBaseActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        val fragment = supportFragmentManager.findFragmentByTag(TAG) as? SoundSettingsFragment
         if (isQsTileSpeakerMonoIntent(intent)) {
-            (supportFragmentManager.findFragmentByTag(TAG) as? SoundSettingsFragment)
-                ?.scrollToSpeakerPortraitMono()
+            fragment?.scrollToSpeakerPortraitMono()
+        } else if (isWindNrPanelIntent(intent)) {
+            fragment?.scrollToRecording()
         }
     }
 
     private fun isQsTileSpeakerMonoIntent(targetIntent: Intent?): Boolean =
         targetIntent?.action == TileService.ACTION_QS_TILE_PREFERENCES
 
+    // Camera (Photo Pro) mo panel am thanh kem extra nay de vao thang chat luong ban ghi
+    private fun isWindNrPanelIntent(targetIntent: Intent?): Boolean =
+        targetIntent?.getBooleanExtra(EXTRA_WIND_NR_PANEL_OPEN, false) == true
+
     companion object {
         private const val TAG = "SoundSettingsFragment"
+        private const val EXTRA_WIND_NR_PANEL_OPEN =
+            "com.sonyericsson.soundenhancement.extra.WIND_NR_PANEL_OPEN"
     }
 }

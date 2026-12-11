@@ -88,6 +88,7 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
     private var isUpdatingUi = false
     private var observersRegistered = false
     private var pendingScrollToSpeakerMono = false
+    private var pendingScrollToRecording = false
     private var cachedPriorityCount = -1
     private var priorityCountJob: Job? = null
     private val uiHandler = Handler(Looper.getMainLooper())
@@ -151,6 +152,8 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
         if (savedInstanceState == null) {
             pendingScrollToSpeakerMono =
                 arguments?.getBoolean(ARG_SCROLL_TO_SPEAKER_MONO, false) == true
+            pendingScrollToRecording =
+                arguments?.getBoolean(ARG_SCROLL_TO_RECORDING, false) == true
         }
         parentFragmentManager.setFragmentResultListener(DolbyDetailBottomSheet.RESULT_KEY, this) { _, _ ->
             if (!isAdded || view == null) return@setFragmentResultListener
@@ -205,6 +208,17 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
             pendingScrollToSpeakerMono = false
             scrollToSpeakerPortraitMono()
         }
+        if (pendingScrollToRecording) {
+            pendingScrollToRecording = false
+            scrollToRecording()
+        }
+    }
+
+    // Cuon toi the chat luong ban ghi (extra WIND_NR_PANEL_OPEN tu camera)
+    fun scrollToRecording() {
+        if (!scrollToPreferenceWhenReady(KEY_RECORDING)) {
+            pendingScrollToRecording = true
+        }
     }
 
     override fun onResume() {
@@ -215,16 +229,20 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
     }
 
     fun scrollToSpeakerPortraitMono() {
-        val recycler = listView
-        if (recycler == null) {
+        if (!scrollToPreferenceWhenReady(KEY_SPEAKER_PORTRAIT_MONO)) {
             pendingScrollToSpeakerMono = true
-            return
         }
+    }
+
+    // Tra ve false khi list chua san sang de caller dat co pending tuong ung
+    private fun scrollToPreferenceWhenReady(key: String): Boolean {
+        val recycler = listView ?: return false
         recycler.post {
             if (isAdded) {
-                scrollToPreference(KEY_SPEAKER_PORTRAIT_MONO)
+                scrollToPreference(key)
             }
         }
+        return true
     }
 
     private fun registerDolbyObserversIfNeeded() {
@@ -749,6 +767,7 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
 
     companion object {
         private const val ARG_SCROLL_TO_SPEAKER_MONO = "scroll_to_speaker_mono"
+        private const val ARG_SCROLL_TO_RECORDING = "scroll_to_recording"
         private const val PREFS_NAME = "sound_enhancement_prefs"
 
         private const val KEY_HERO_MODE = "pref_hero_mode"
@@ -759,10 +778,14 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
         private const val KEY_EFFECT_PRIORITY = "pref_effect_priority"
         private const val KEY_RECORDING = "pref_recording"
 
-        fun newInstance(scrollToSpeakerMono: Boolean = false): SoundSettingsFragment {
+        fun newInstance(
+            scrollToSpeakerMono: Boolean = false,
+            scrollToRecording: Boolean = false,
+        ): SoundSettingsFragment {
             return SoundSettingsFragment().apply {
                 arguments = Bundle().apply {
                     putBoolean(ARG_SCROLL_TO_SPEAKER_MONO, scrollToSpeakerMono)
+                    putBoolean(ARG_SCROLL_TO_RECORDING, scrollToRecording)
                 }
             }
         }
