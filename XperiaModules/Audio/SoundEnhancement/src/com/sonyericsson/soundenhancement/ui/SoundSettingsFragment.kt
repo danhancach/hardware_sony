@@ -70,6 +70,7 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
     private lateinit var btnDseeDetail: View
     private lateinit var btnDseeToggleArea: View
     private lateinit var switchDsee: MaterialSwitch
+    private lateinit var tvDseeSummary: TextView
 
     private lateinit var btnThreesixtyDetail: View
     private lateinit var btnThreesixtyToggleArea: View
@@ -158,6 +159,11 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
             saveCurrentAsCustomSettings()
         }
         parentFragmentManager.setFragmentResultListener(SpatialDetailBottomSheet.RESULT_KEY, this) { _, _ ->
+            if (!isAdded || view == null) return@setFragmentResultListener
+            updateUiState()
+            saveCurrentAsCustomSettings()
+        }
+        parentFragmentManager.setFragmentResultListener(DseeDetailBottomSheet.RESULT_KEY, this) { _, _ ->
             if (!isAdded || view == null) return@setFragmentResultListener
             updateUiState()
             saveCurrentAsCustomSettings()
@@ -269,6 +275,7 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
         btnDseeDetail = dseePref.findViewById(R.id.btn_dsee_detail)
         btnDseeToggleArea = dseePref.findViewById(R.id.btn_dsee_toggle_area)
         switchDsee = dseePref.findViewById(R.id.switch_dsee)
+        tvDseeSummary = dseePref.findViewById(R.id.tv_dsee_summary)
 
         val threesixtyPref = findPreference<SoundLayoutPreference>(KEY_THREESIXTY)!!
         btnThreesixtyDetail = threesixtyPref.findViewById(R.id.btn_threesixty_detail)
@@ -360,7 +367,13 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
                 showManagedByRecommendToast()
             }
         }
-        btnDseeDetail.setOnClickListener(dseeClickListener)
+        btnDseeDetail.setOnClickListener {
+            if (isCurrentModeCustom()) {
+                showDseeDetailBottomSheet()
+            } else {
+                showManagedByRecommendToast()
+            }
+        }
         btnDseeToggleArea.setOnClickListener(dseeClickListener)
 
         // Hang 360 Upmix: Vung chi tiet ben trai -> mo BottomSheet
@@ -602,6 +615,14 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
             switchDsee.isChecked = dseeOn
             switchThreesixty.isChecked = spatialOn
 
+            // Cap nhat subtitle cua DSEE Ultimate kem sample rate upscale
+            if (dseeOn) {
+                tvDseeSummary.text =
+                    "${getString(R.string.sound_enhance_dsee_summary)} • ${rateLabel(dseeController.getUpscaleRate())}"
+            } else {
+                tvDseeSummary.setText(R.string.sound_enhance_dsee_summary)
+            }
+
             // Cap nhat subtitle cua 360 Upmix kem theo ten mode hien tai
             if (spatialOn) {
                 val profileName = when (spatialController.getProfile()) {
@@ -681,6 +702,17 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
 
     private fun showSpatialDetailBottomSheet() {
         SpatialDetailBottomSheet().show(parentFragmentManager, "SpatialDetailBottomSheet")
+    }
+
+    private fun showDseeDetailBottomSheet() {
+        DseeDetailBottomSheet().show(parentFragmentManager, "DseeDetailBottomSheet")
+    }
+
+    private fun rateLabel(rate: Int): String {
+        return getString(
+            if (rate == DseeController.RATE_96000) R.string.sound_enhance_dsee_rate_96
+            else R.string.sound_enhance_dsee_rate_192
+        )
     }
 
     override fun onDestroyView() {

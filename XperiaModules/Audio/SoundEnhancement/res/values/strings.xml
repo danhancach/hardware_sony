@@ -37,6 +37,11 @@
 
     <string name="sound_enhance_dsee_title">DSEE Ultimate</string>
     <string name="sound_enhance_dsee_summary">Uses AI to upscale compressed audio into high-resolution sound in real time</string>
+    <string name="sound_enhance_dsee_dialog_title">DSEE Ultimate settings</string>
+    <string name="sound_enhance_dsee_dialog_summary">Choose the sample rate DSEE Ultimate upscales to</string>
+    <string name="sound_enhance_dsee_rate_96">96 kHz</string>
+    <string name="sound_enhance_dsee_rate_192">192 kHz</string>
+    <string name="sound_enhance_dsee_rate_hint">Applies when DSEE Ultimate is on with wired or USB audio. Higher rates cost more CPU.</string>
 
     <string name="sound_enhance_threesixty_title">360 Upmix</string>
     <string name="sound_enhance_threesixty_summary">Upmixes 2-channel stereo into a multi-channel 3D sound field (headphones only)</string>

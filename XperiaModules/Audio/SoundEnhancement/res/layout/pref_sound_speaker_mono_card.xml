@@ -40,8 +40,7 @@
                     android:layout_height="24dp"
                     android:layout_gravity="center"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_speaker_portrait_mono"
-                    app:tint="?android:attr/colorControlNormal" />
+                    android:src="@drawable/ic_speaker_portrait_mono" />
             </FrameLayout>
 
             <LinearLayout

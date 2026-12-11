@@ -23,6 +23,7 @@ object AudioConstants {
 
     // Parameters cho AudioManager
     const val PARAM_DSEE_HX_STATE = "dsee_hx_state"
+    const val PARAM_DSEE_UPSCALE_RATE = "dsee_upscale_rate"
     const val PARAM_DOLBY_DAP_ENABLE = "dolby_dap_enable"
     const val PARAM_DOLBY_DEC_EXIST = "dolby_dec_exist"
     const val PARAM_360RA_UPMIX_HEADPHONE = "360ra_upmix_headphone"

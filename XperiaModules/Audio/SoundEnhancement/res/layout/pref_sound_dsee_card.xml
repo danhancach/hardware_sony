@@ -74,6 +74,15 @@
                         android:text="@string/sound_enhance_dsee_summary" />
                 </LinearLayout>
 
+                <ImageView
+                    android:id="@+id/ic_dsee_chevron"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_marginEnd="4dp"
+                    android:src="@drawable/ic_expand_chevron"
+                    app:tint="?attr/colorOnSurfaceVariant" />
+
             </LinearLayout>
 
             <!-- Divider doc -->
