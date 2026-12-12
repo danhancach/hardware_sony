@@ -64,6 +64,8 @@
     <string name="sound_enhance_dolby_geq_reset">Đặt lại</string>
     <string name="sound_enhance_dolby_vl_title">Cân bằng âm lượng</string>
     <string name="sound_enhance_dolby_reset_profile">Đặt lại cấu hình</string>
+    <string name="sound_enhance_dolby_game_title">Dolby cho game</string>
+    <string name="sound_enhance_dolby_game_summary">Tối ưu bộ cân bằng khi chơi game. Tắt để quay lại cấu hình âm thanh phía trên.</string>
 
     <!-- Profiles -->
     <string name="sound_enhance_profile_dynamic">Sống động</string>

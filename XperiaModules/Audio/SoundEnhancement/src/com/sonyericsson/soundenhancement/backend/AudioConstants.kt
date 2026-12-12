@@ -29,6 +29,8 @@ object AudioConstants {
     const val PARAM_360RA_UPMIX_HEADPHONE = "360ra_upmix_headphone"
     const val PARAM_WIND_NR_SUPPORTED = "wind_nr_supported"
     const val PARAM_WIND_NR_ENABLED = "wind_nr_enabled"
+    // Cong tac Dolby cho game: PAL doc param nay de bat Game EQ (game_eq_*)
+    const val PARAM_GAME_ENHANCER_ACTIVE = "game_enhancer_active"
 
     // Whitelist / Effect Priority parameters
     const val PARAM_SUPPORTED_APPS_PRESET = "audio_playback_effect_supported_apps_preset"

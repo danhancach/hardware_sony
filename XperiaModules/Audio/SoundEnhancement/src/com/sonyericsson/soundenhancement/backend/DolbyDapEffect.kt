@@ -49,7 +49,10 @@ class DolbyDapEffect(priority: Int, audioSession: Int) : AudioEffect(
 ) {
     companion object {
         val EFFECT_TYPE_DAP: UUID = UUID.fromString("9d4921da-8225-4f29-aefa-39537a04bcaa")
-        val EFFECT_TYPE_NULL: UUID = UUID.fromString("ec7178ec-e5e1-4432-a3f4-4f4a7e4fb08d")
+        // Phai trung AudioEffect.EFFECT_TYPE_NULL cua AOSP (isNullUuid so sanh memcmp
+        // voi EFFECT_UUID_NULL trong EffectsFactoryHalInterface.cpp), neu sai thi
+        // AudioFlinger di tim descriptor cua uuid rac -> NAME_NOT_FOUND -> status -32.
+        val EFFECT_TYPE_NULL: UUID = AudioEffect.EFFECT_TYPE_NULL
         private const val DAX_VERSION = "DAX3"
     }
 

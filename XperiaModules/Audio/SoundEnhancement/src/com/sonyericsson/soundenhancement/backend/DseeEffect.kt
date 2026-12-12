@@ -14,7 +14,8 @@ class DseeEffect(audioSession: Int = 0) : AudioEffect(
     companion object {
         private const val TAG = "DseeEffect"
         val EFFECT_DSEE_UUID: UUID = UUID.fromString("0ca9dd34-7a41-11ee-b962-0242ac120002")
-        val EFFECT_TYPE_NULL: UUID = UUID.fromString("ec7178ec-e5e1-4432-a3f4-4f4a7e4fb08d")
+        // Dung hang so AOSP de isNullUuid() nhan dung; hardcode sai se bi -32/-3.
+        val EFFECT_TYPE_NULL: UUID = AudioEffect.EFFECT_TYPE_NULL
     }
 
     fun enable(on: Boolean): Boolean {
