@@ -11,3 +11,6 @@ allow hal_audio_default mnt_vendor_file:file r_file_perms;
 get_prop(hal_audio_default, vendor_camera_running_status_prop)
 get_prop(hal_audio_default, vendor_tee_listener_prop)
 get_prop(hal_audio_default, boot_status_prop)
+
+# Cho phep audio HAL doc hieu chuan loa CS35L45 tu TA qua tad
+unix_socket_connect(hal_audio_default, tad, tad)
