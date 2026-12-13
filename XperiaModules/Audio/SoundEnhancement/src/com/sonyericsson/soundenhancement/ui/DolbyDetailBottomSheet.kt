@@ -1,5 +1,6 @@
 package com.sonyericsson.soundenhancement.ui
 
+import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Build
@@ -11,17 +12,20 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
-import android.widget.RadioGroup
 import android.widget.TextView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.appcompat.R as AppCompatR
+import com.google.android.material.R as MaterialR
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.ChipGroup
+import com.google.android.material.color.MaterialColors
 import com.google.android.material.materialswitch.MaterialSwitch
+import com.google.android.material.radiobutton.MaterialRadioButton
 import com.google.android.material.slider.Slider
 import com.sonyericsson.soundenhancement.R
 import com.sonyericsson.soundenhancement.backend.AudioConstants
@@ -129,6 +133,16 @@ private fun applyNavigationBarInset(bottomSheet: FrameLayout) {
     }
 }
 
+// Dong bo mau icon nut dat lai theo trang thai bat/tat cua bang EQ
+internal fun applyResetButtonEnabledTint(button: MaterialButton, enabled: Boolean) {
+    val tintColor = MaterialColors.getColor(
+        button,
+        if (enabled) AppCompatR.attr.colorPrimary else MaterialR.attr.colorOnSurfaceVariant,
+        Color.GRAY,
+    )
+    button.iconTint = ColorStateList.valueOf(tintColor)
+}
+
 // Dialog tuy chinh Dolby Sound dung chung control per-profile theo stack 1VII
 class DolbyDetailBottomSheet : BottomSheetDialogFragment() {
 
@@ -139,7 +153,7 @@ class DolbyDetailBottomSheet : BottomSheetDialogFragment() {
 
     private lateinit var modeManager: AudioModeManager
     private lateinit var dolbyController: DolbyController
-    private lateinit var radioGroup: RadioGroup
+    private lateinit var profileRows: List<Triple<View, MaterialRadioButton, Int>>
     private lateinit var rowIeq: LinearLayout
     private lateinit var chipGroupIeq: ChipGroup
     private lateinit var rowDe: LinearLayout
@@ -185,7 +199,12 @@ class DolbyDetailBottomSheet : BottomSheetDialogFragment() {
         modeManager = AudioModeManager(ctx)
         dolbyController = DolbyController.getInstance(ctx)
 
-        radioGroup = view.findViewById(R.id.rg_dolby_profile)
+        profileRows = listOf(
+            Triple(view.findViewById(R.id.row_dolby_dynamic), view.findViewById(R.id.rb_dolby_dynamic), DolbyController.PROFILE_DYNAMIC),
+            Triple(view.findViewById(R.id.row_dolby_movie), view.findViewById(R.id.rb_dolby_movie), DolbyController.PROFILE_MOVIE),
+            Triple(view.findViewById(R.id.row_dolby_music), view.findViewById(R.id.rb_dolby_music), DolbyController.PROFILE_MUSIC),
+            Triple(view.findViewById(R.id.row_dolby_voice), view.findViewById(R.id.rb_dolby_voice), DolbyController.PROFILE_VOICE),
+        )
         rowIeq = view.findViewById(R.id.row_dolby_ieq)
         chipGroupIeq = view.findViewById(R.id.cg_dolby_ieq)
         rowDe = view.findViewById(R.id.row_dolby_de)
@@ -203,24 +222,20 @@ class DolbyDetailBottomSheet : BottomSheetDialogFragment() {
     }
 
     private fun setupListeners() {
-        radioGroup.setOnCheckedChangeListener { _, checkedId ->
-            if (isSyncingUi) return@setOnCheckedChangeListener
-            val profile = when (checkedId) {
-                R.id.rb_dolby_movie -> DolbyController.PROFILE_MOVIE
-                R.id.rb_dolby_music -> DolbyController.PROFILE_MUSIC
-                R.id.rb_dolby_voice -> DolbyController.PROFILE_VOICE
-                else -> DolbyController.PROFILE_DYNAMIC
-            }
-            if (dolbyController.getProfile() == profile) {
-                return@setOnCheckedChangeListener
-            }
-            geqHandler.removeCallbacks(applyGeqRunnable)
-            pendingGeqGains = null
+        for ((row, _, profile) in profileRows) {
+            row.setOnClickListener {
+                if (isSyncingUi) return@setOnClickListener
+                if (dolbyController.getProfile() == profile) {
+                    return@setOnClickListener
+                }
+                geqHandler.removeCallbacks(applyGeqRunnable)
+                pendingGeqGains = null
 
-            dolbyController.setProfile(profile)
-            modeManager.setCustomProfile(AudioConstants.KEY_DB_AUDIOEFFECT_CUSTOM_DOLBY_PROFILE, profile.toString())
-            reloadFromProfile()
-            parentFragmentManager.setFragmentResult(RESULT_KEY, Bundle.EMPTY)
+                dolbyController.setProfile(profile)
+                modeManager.setCustomProfile(AudioConstants.KEY_DB_AUDIOEFFECT_CUSTOM_DOLBY_PROFILE, profile.toString())
+                reloadFromProfile()
+                parentFragmentManager.setFragmentResult(RESULT_KEY, Bundle.EMPTY)
+            }
         }
 
         chipGroupIeq.setOnCheckedStateChangeListener { group, checkedIds ->
@@ -292,11 +307,8 @@ class DolbyDetailBottomSheet : BottomSheetDialogFragment() {
         isSyncingUi = true
         try {
             val profile = readCurrentProfile()
-            when (profile) {
-                DolbyController.PROFILE_MOVIE -> radioGroup.check(R.id.rb_dolby_movie)
-                DolbyController.PROFILE_MUSIC -> radioGroup.check(R.id.rb_dolby_music)
-                DolbyController.PROFILE_VOICE -> radioGroup.check(R.id.rb_dolby_voice)
-                else -> radioGroup.check(R.id.rb_dolby_dynamic)
+            for ((_, radio, p) in profileRows) {
+                radio.isChecked = (p == profile)
             }
 
             applyProfileCapabilities(profile)
@@ -337,6 +349,7 @@ class DolbyDetailBottomSheet : BottomSheetDialogFragment() {
 
         val geqSupported = DolbyController.supportsGeq(profile)
         setSectionEnabled(rowGeq, geqSupported, dolbyGeqView, btnResetGeq)
+        applyResetButtonEnabledTint(btnResetGeq, geqSupported)
     }
 
     private fun setSectionEnabled(container: View, enabled: Boolean, vararg interactiveViews: View) {

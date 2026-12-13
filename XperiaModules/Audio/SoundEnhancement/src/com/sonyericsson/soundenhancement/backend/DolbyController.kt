@@ -44,6 +44,10 @@ class DolbyController(private val context: Context) {
         // Nguong Volume Leveler (DolbyAudioEffect: 0..10)
         const val VL_MAX_AMOUNT = 10
 
+        // Bien do GEQ cua Dolby DAP (dB)
+        const val GEQ_MIN_GAIN_DB = -10.0f
+        const val GEQ_MAX_GAIN_DB = 10.0f
+
         // Bang nang luc control theo dapUI 1VII: Dynamic tu dong theo noi dung nen
         // khong bat DE, chi Movie/Voice co DE (0..9).
         fun supportsDialogueEnhancer(profile: Int): Boolean =
@@ -291,14 +295,14 @@ class DolbyController(private val context: Context) {
         return FloatArray(10) { i ->
             val rawDb = dap20[i * 2] / 16.0f
             val rounded = (rawDb * 10.0f).roundToInt() / 10.0f
-            rounded.coerceIn(-5.0f, 5.0f)
+            rounded.coerceIn(GEQ_MIN_GAIN_DB, GEQ_MAX_GAIN_DB)
         }
     }
 
     // Gui 10 dai tan -> noi suy 20 diem theo profile hien tai; toan 0 -> tat geon
     fun setGeqBandGains(gains: FloatArray) {
         val clamped10 = FloatArray(10) { i ->
-            if (i < gains.size) gains[i].coerceIn(-5.0f, 5.0f) else 0.0f
+            if (i < gains.size) gains[i].coerceIn(GEQ_MIN_GAIN_DB, GEQ_MAX_GAIN_DB) else 0.0f
         }
         val allZero = clamped10.all { kotlin.math.abs(it) < 0.05f }
         val dap20 = if (allZero) IntArray(20) { 0 } else calculateDapGeq20(clamped10)
@@ -361,20 +365,12 @@ class DolbyController(private val context: Context) {
     private fun calculateDapGeq20(bands10: FloatArray): IntArray {
         val result = IntArray(20)
         val f = 16.0f
-
-        result[0] = (bands10[0] * f).toInt()
-        result[1] = (((bands10[0] + bands10[1]) / 2.0f) * f).toInt()
-
-        for (i in 1..8) {
-            result[i * 2 - 1] = (((bands10[i - 1] + bands10[i]) / 2.0f) * f).toInt()
-            result[i * 2] = (bands10[i] * f).toInt()
-            result[i * 2 + 1] = (((bands10[i] + bands10[i + 1]) / 2.0f) * f).toInt()
+        for (i in 0..8) {
+            result[i * 2] = (bands10[i] * f).roundToInt()
+            result[i * 2 + 1] = (((bands10[i] + bands10[i + 1]) / 2.0f) * f).roundToInt()
         }
-
-        result[17] = (((bands10[8] + bands10[9]) / 2.0f) * f).toInt()
-        result[18] = (bands10[9] * f).toInt()
-        result[19] = (bands10[9] * f).toInt()
-
+        result[18] = (bands10[9] * f).roundToInt()
+        result[19] = result[18]
         return result
     }
 

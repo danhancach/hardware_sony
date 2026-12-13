@@ -52,7 +52,7 @@ class GameEqDetailBottomSheet : BottomSheetDialogFragment() {
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val dialog = super.onCreateDialog(savedInstanceState) as BottomSheetDialog
-        configureSoundBottomSheetDialog(resources, dialog, fillMaxHeight = true)
+        configureSoundBottomSheetDialog(resources, dialog, fillMaxHeight = false)
         return dialog
     }
 
@@ -154,10 +154,11 @@ class GameEqDetailBottomSheet : BottomSheetDialogFragment() {
     // Bo can bang chi cho keo khi Game EQ dang bat
     private fun applyEnabledState(enabled: Boolean) {
         val alpha = if (enabled) 1.0f else 0.38f
+        // Chi giam alpha tren container cha de tranh nhan doi do mo cho geqView ben trong
         rowGeq.alpha = alpha
-        geqView.alpha = alpha
         geqView.isEnabled = enabled
         btnReset.isEnabled = enabled
+        applyResetButtonEnabledTint(btnReset, enabled)
     }
 
     override fun onDestroyView() {

@@ -25,20 +25,20 @@ class DolbyGeqView @JvmOverloads constructor(
 ) : View(context, attrs, defStyleAttr) {
 
     companion object {
-        // Bien do mac dinh cua bo can bang Dolby DAP (dB)
-        const val DEFAULT_MIN_GAIN = -5.0f
-        const val DEFAULT_MAX_GAIN = 5.0f
+        // Bien do mac dinh cua bo can bang Dolby DAP va Game EQ (dB)
+        const val DEFAULT_MIN_GAIN = -10.0f
+        const val DEFAULT_MAX_GAIN = 10.0f
         // Nhan tan so mac dinh cho bo can bang 10 dai cua Dolby DAP
         val FREQUENCIES = arrayOf("32", "64", "125", "250", "500", "1k", "2k", "4k", "8k", "16k")
     }
 
-    // Bien do hien hanh, doi duoc theo nguon dieu khien (DAP +-5 dB, Game EQ +-10 dB)
+    // Bien do hien hanh, doi duoc theo nguon dieu khien (mac dinh +-10 dB)
     private var minGain = DEFAULT_MIN_GAIN
     private var maxGain = DEFAULT_MAX_GAIN
     private var stepDb = 0.5f
     private var integerBadge = false
 
-    // Mang do loi tung dai tan (dB, tu -5.0 den +5.0); so dai co the doi theo DSP
+    // Mang do loi tung dai tan (dB, mac dinh -10.0 den +10.0); so dai co the doi theo DSP
     private var bandGains = FloatArray(10) { 0.0f }
     // Nhan hien thi duoi chan tung dai
     private var bandLabels: Array<String> = FREQUENCIES.copyOf()
@@ -65,11 +65,13 @@ class DolbyGeqView @JvmOverloads constructor(
     private val thumbPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val thumbBorderPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val valueTextPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val valueBadgePaint = Paint(Paint.ANTI_ALIAS_FLAG)
 
     private val curvePath = Path()
     private val curveFillPath = Path()
     private var bandCentersX = FloatArray(10)
+    private var bandPointsY = FloatArray(10)
 
     // Cau hinh lai so dai tan theo tan so tam DSP tra ve (don vi Hz) va bien do cho phep
     fun configureBands(
@@ -87,6 +89,7 @@ class DolbyGeqView @JvmOverloads constructor(
         val count = centerFreqsHz.size
         bandGains = FloatArray(count) { 0.0f }
         bandCentersX = FloatArray(count)
+        bandPointsY = FloatArray(count)
         bandLabels = Array(count) { i -> formatFreqLabel(centerFreqsHz[i]) }
         selectedBand = -1
         isDragging = false
@@ -108,20 +111,17 @@ class DolbyGeqView @JvmOverloads constructor(
         resolveColors()
 
         trackPaint.apply {
-            color = colorTrack
             style = Paint.Style.STROKE
             strokeWidth = dpToPx(3f)
             strokeCap = Paint.Cap.ROUND
         }
 
         zeroLinePaint.apply {
-            color = colorZeroLine
             style = Paint.Style.STROKE
             strokeWidth = dpToPx(1f)
         }
 
         curvePaint.apply {
-            color = colorPrimary
             style = Paint.Style.STROKE
             strokeWidth = dpToPx(2.5f)
             strokeCap = Paint.Cap.ROUND
@@ -130,35 +130,38 @@ class DolbyGeqView @JvmOverloads constructor(
         }
 
         curveFillPaint.apply {
-            color = (colorPrimary and 0x00FFFFFF) or 0x22000000
             style = Paint.Style.FILL
             pathEffect = CornerPathEffect(dpToPx(16f))
         }
 
         thumbPaint.apply {
-            color = colorPrimary
             style = Paint.Style.FILL
         }
 
         thumbBorderPaint.apply {
-            color = colorThumbBorder
             style = Paint.Style.STROKE
             strokeWidth = dpToPx(2f)
         }
 
         textPaint.apply {
-            color = colorText
             textSize = dpToPx(11f)
             textAlign = Paint.Align.CENTER
             isFakeBoldText = true
         }
 
+        valueTextPaint.apply {
+            textSize = dpToPx(9.5f)
+            textAlign = Paint.Align.CENTER
+            isFakeBoldText = true
+        }
+
         valueBadgePaint.apply {
-            color = colorPrimary
             textSize = dpToPx(11f)
             textAlign = Paint.Align.CENTER
             isFakeBoldText = true
         }
+
+        applyVisualColors()
     }
 
     private fun resolveColors() {
@@ -191,17 +194,39 @@ class DolbyGeqView @JvmOverloads constructor(
         )
     }
 
+    private fun applyVisualColors() {
+        trackPaint.color = colorTrack
+        zeroLinePaint.color = colorZeroLine
+        thumbBorderPaint.color = colorThumbBorder
+        textPaint.color = colorText
+        valueTextPaint.color = colorSecondary
+        if (isEnabled) {
+            curvePaint.color = colorPrimary
+            curveFillPaint.color = (colorPrimary and 0x00FFFFFF) or 0x22000000
+            thumbPaint.color = colorPrimary
+            valueBadgePaint.color = colorPrimary
+        } else {
+            curvePaint.color = colorSecondary
+            curveFillPaint.color = (colorSecondary and 0x00FFFFFF) or 0x1A000000
+            thumbPaint.color = colorSecondary
+            valueBadgePaint.color = colorSecondary
+        }
+    }
+
+    override fun setEnabled(enabled: Boolean) {
+        if (isEnabled == enabled) return
+        super.setEnabled(enabled)
+        if (!enabled) {
+            finishDragging(notifyListener = false)
+        }
+        applyVisualColors()
+        invalidate()
+    }
+
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         resolveColors()
-        trackPaint.color = colorTrack
-        zeroLinePaint.color = colorZeroLine
-        curvePaint.color = colorPrimary
-        curveFillPaint.color = (colorPrimary and 0x00FFFFFF) or 0x22000000
-        thumbPaint.color = colorPrimary
-        thumbBorderPaint.color = colorThumbBorder
-        textPaint.color = colorText
-        valueBadgePaint.color = colorPrimary
+        applyVisualColors()
     }
 
     fun getBandGains(): FloatArray {
@@ -224,29 +249,54 @@ class DolbyGeqView @JvmOverloads constructor(
         onGainsCommittedListener?.invoke(bandGains.clone())
     }
 
+    private fun chartTop(): Float = paddingTop + dpToPx(24f)
+
+    private fun chartBottom(): Float = height - paddingBottom - dpToPx(42f)
+
+    private fun formatGainValue(gain: Float, includeUnit: Boolean): String {
+        val raw = if (integerBadge) {
+            val iv = gain.roundToInt()
+            when {
+                iv == 0 -> "0"
+                iv > 0 -> "+$iv"
+                else -> "$iv"
+            }
+        } else {
+            val dbVal = (gain * 10f).roundToInt() / 10f
+            when {
+                abs(dbVal) < 0.05f -> "0"
+                dbVal == dbVal.roundToInt().toFloat() -> {
+                    val iv = dbVal.roundToInt()
+                    if (iv > 0) "+$iv" else "$iv"
+                }
+                else -> {
+                    if (dbVal > 0f) "+$dbVal" else "$dbVal"
+                }
+            }
+        }
+        return if (includeUnit) "$raw dB" else raw
+    }
+
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
 
         val paddingLeft = paddingStart + dpToPx(16f)
         val paddingRight = paddingEnd + dpToPx(16f)
-        val paddingTop = paddingTop + dpToPx(24f)
-        val paddingBottom = paddingBottom + dpToPx(26f)
+        val topLimitY = chartTop()
+        val bottomLimitY = chartBottom()
 
         val availableWidth = width - paddingLeft - paddingRight
-        val availableHeight = height - paddingTop - paddingBottom
+        val availableHeight = bottomLimitY - topLimitY
 
         if (availableWidth <= 0 || availableHeight <= 0) return
 
-        val centerY = paddingTop + (availableHeight / 2f)
-        val topLimitY = paddingTop
-        val bottomLimitY = paddingTop + availableHeight
-        val halfRange = availableHeight / 2f
+        val centerY = topLimitY + (availableHeight / 2f)
 
         // 1. Ve duong trung gian 0dB va duong bien do tham chieu
         canvas.drawLine(paddingLeft, centerY, width - paddingRight, centerY, zeroLinePaint)
 
         // 2. Tinh toan toa do X cua tung dai tan
-        val stepX = availableWidth / (bandGains.size - 1)
+        val stepX = if (bandGains.size > 1) availableWidth / (bandGains.size - 1) else 0f
         for (i in bandGains.indices) {
             bandCentersX[i] = paddingLeft + (i * stepX)
         }
@@ -261,7 +311,10 @@ class DolbyGeqView @JvmOverloads constructor(
         curvePath.reset()
         curveFillPath.reset()
 
-        val pointsY = FloatArray(bandGains.size)
+        if (bandPointsY.size != bandGains.size) {
+            bandPointsY = FloatArray(bandGains.size)
+        }
+        val pointsY = bandPointsY
         for (i in bandGains.indices) {
             // gain = maxGain -> topLimitY; gain = minGain -> bottomLimitY
             val normalized = (bandGains[i] - minGain) / (maxGain - minGain)
@@ -293,9 +346,12 @@ class DolbyGeqView @JvmOverloads constructor(
         canvas.drawPath(curveFillPath, curveFillPaint)
         canvas.drawPath(curvePath, curvePaint)
 
-        // 5. Ve nut dieu khien (thumb) va nhan tan so cho tung band
+        // 5. Ve nut dieu khien (thumb), nhan tan so va gia tri dB cho tung band
         val thumbRadius = dpToPx(7f)
         val selectedRadius = dpToPx(9.5f)
+        val freqLabelY = height - paddingBottom - dpToPx(22f)
+        val valueLabelY = height - paddingBottom - dpToPx(6f)
+        val edgeMargin = dpToPx(4f)
 
         for (i in bandGains.indices) {
             val cx = bandCentersX[i]
@@ -308,23 +364,24 @@ class DolbyGeqView @JvmOverloads constructor(
             canvas.drawCircle(cx, cy, currentRadius, thumbPaint)
             canvas.drawCircle(cx, cy, currentRadius, thumbBorderPaint)
 
-            // Nhan tan so duoi chan
-            val labelY = height - dpToPx(8f)
-            canvas.drawText(bandLabels.getOrElse(i) { "" }, cx, labelY, textPaint)
+            // Hang 1: nhan tan so duoi chan
+            canvas.drawText(bandLabels.getOrElse(i) { "" }, cx, freqLabelY, textPaint)
 
-            // Neu dang keo band nay, hien thi badge gia tri dB phia tren
-            if (isCurrentSelected) {
-                val text = if (integerBadge) {
-                    val iv = bandGains[i].roundToInt()
-                    val sign = if (iv > 0) "+" else ""
-                    "$sign$iv dB"
-                } else {
-                    val dbVal = (bandGains[i] * 10f).roundToInt() / 10f
-                    val sign = if (dbVal > 0) "+" else ""
-                    "$sign$dbVal dB"
-                }
+            // Hang 2: gia tri dB thuong truc cua tung dai
+            valueTextPaint.color = if (isEnabled && (isCurrentSelected || abs(bandGains[i]) >= 0.05f)) {
+                colorPrimary
+            } else {
+                colorSecondary
+            }
+            canvas.drawText(formatGainValue(bandGains[i], includeUnit = false), cx, valueLabelY, valueTextPaint)
+
+            // Neu dang keo band nay, hien thi badge gia tri dB phia tren va kep bien ngang
+            if (isCurrentSelected && isEnabled) {
+                val text = formatGainValue(bandGains[i], includeUnit = true)
+                val halfW = valueBadgePaint.measureText(text) / 2f
+                val badgeX = cx.coerceIn(halfW + edgeMargin, (width - halfW - edgeMargin).coerceAtLeast(halfW + edgeMargin))
                 val badgeY = (cy - dpToPx(14f)).coerceAtLeast(dpToPx(16f))
-                canvas.drawText(text, cx, badgeY, valueBadgePaint)
+                canvas.drawText(text, badgeX, badgeY, valueBadgePaint)
             }
         }
     }
@@ -424,12 +481,12 @@ class DolbyGeqView @JvmOverloads constructor(
     }
 
     private fun updateGainFromY(bandIndex: Int, touchY: Float) {
-        val paddingTop = paddingTop + dpToPx(24f)
-        val paddingBottom = paddingBottom + dpToPx(26f)
-        val availableHeight = height - paddingTop - paddingBottom
+        val topLimitY = chartTop()
+        val bottomLimitY = chartBottom()
+        val availableHeight = bottomLimitY - topLimitY
         if (availableHeight <= 0) return
 
-        val normalized = 1.0f - ((touchY - paddingTop) / availableHeight).coerceIn(0f, 1f)
+        val normalized = 1.0f - ((touchY - topLimitY) / availableHeight).coerceIn(0f, 1f)
         val rawGain = minGain + (normalized * (maxGain - minGain))
 
         // Lam tron theo buoc stepDb (0.5 dB cho Dolby DAP, 1.0 dB cho Game EQ)
