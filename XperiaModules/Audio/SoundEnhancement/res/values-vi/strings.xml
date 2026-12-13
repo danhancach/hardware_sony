@@ -66,6 +66,8 @@
     <string name="sound_enhance_dolby_reset_profile">Đặt lại cấu hình</string>
     <string name="sound_enhance_dolby_game_title">Dolby cho game</string>
     <string name="sound_enhance_dolby_game_summary">Tối ưu bộ cân bằng khi chơi game. Tắt để quay lại cấu hình âm thanh phía trên.</string>
+    <string name="sound_enhance_game_eq_toggle_title">Bộ cân bằng khi chơi game</string>
+    <string name="sound_enhance_game_eq_unavailable">Thiết bị này không hỗ trợ bộ cân bằng khi chơi game.</string>
 
     <!-- Profiles -->
     <string name="sound_enhance_profile_dynamic">Sống động</string>

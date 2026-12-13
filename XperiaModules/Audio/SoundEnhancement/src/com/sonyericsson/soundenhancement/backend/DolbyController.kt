@@ -24,8 +24,6 @@ class DolbyController(private val context: Context) {
         const val ACTION_DAP_PARAMS_UPDATE = "com.dolby.intent.action.DAP_PARAMS_UPDATE"
         const val SETTING_DOLBY_STATE = "dolby_dap_state"
         const val SETTING_DOLBY_PROFILE = "dolby_dap_profile"
-        // Cong tac Dolby cho game (Game EQ) luu qua reboot
-        const val SETTING_DOLBY_GAME = "dolby_dap_game"
 
         // Cac Profile am thanh cua dax-default 1VII (slot 3 = Voice)
         const val PROFILE_DYNAMIC = 0
@@ -183,31 +181,8 @@ class DolbyController(private val context: Context) {
     }
 
     // ==========================================
-    // CONG TAC DOLBY CHO GAME (Game EQ)
+    // GAME EQ (Dolby for games) doc lap, khong tac dong Dolby DAP
     // ==========================================
-
-    // Doc trang thai cong tac tu Settings.Global (khong co node DSP rieng)
-    fun isGameEnhancerActive(): Boolean {
-        return try {
-            Settings.Global.getInt(context.contentResolver, SETTING_DOLBY_GAME, 0) == 1
-        } catch (_: Exception) {
-            false
-        }
-    }
-
-    // Gui param game_enhancer_active xuong PAL + luu lai de khoi phuc sau reboot.
-    // wsr-debt: ceiling = chi gui param thu cong, khong tu phat hien ung dung game dang
-    // foreground nhu SomcGameEnhancer cua stock; upgrade = dung UsageStatsManager hoac port
-    // monitor cua SomcGameEnhancer de tu bat/tat theo tien trinh game.
-    fun setGameEnhancerActive(enabled: Boolean) {
-        val intVal = if (enabled) 1 else 0
-        try {
-            Settings.Global.putInt(context.contentResolver, SETTING_DOLBY_GAME, intVal)
-        } catch (e: Exception) {
-            Log.w(AudioConstants.TAG, "Loi khi ghi Settings.Global $SETTING_DOLBY_GAME: $e")
-        }
-        audioManager.setParameters("${AudioConstants.PARAM_GAME_ENHANCER_ACTIVE}=$intVal")
-    }
 
     fun getProfileName(profile: Int = getProfile()): String {
         val target = profile.coerceIn(0, PROFILE_COUNT - 1)
@@ -406,11 +381,5 @@ class DolbyController(private val context: Context) {
     @Synchronized
     fun release() {
         invalidateEffects()
-    }
-
-    // Day lai trang thai cong tac game cho PAL sau khi HAL khoi dong lai (param khong ben vung)
-    fun syncGameEnhancerParam() {
-        val intVal = if (isGameEnhancerActive()) 1 else 0
-        audioManager.setParameters("${AudioConstants.PARAM_GAME_ENHANCER_ACTIVE}=$intVal")
     }
 }

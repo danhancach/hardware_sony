@@ -25,13 +25,23 @@ class DolbyGeqView @JvmOverloads constructor(
 ) : View(context, attrs, defStyleAttr) {
 
     companion object {
-        const val MIN_GAIN = -5.0f
-        const val MAX_GAIN = 5.0f
+        // Bien do mac dinh cua bo can bang Dolby DAP (dB)
+        const val DEFAULT_MIN_GAIN = -5.0f
+        const val DEFAULT_MAX_GAIN = 5.0f
+        // Nhan tan so mac dinh cho bo can bang 10 dai cua Dolby DAP
         val FREQUENCIES = arrayOf("32", "64", "125", "250", "500", "1k", "2k", "4k", "8k", "16k")
     }
 
-    // Mang do loi 10 dai tan (dB, tu -5.0 den +5.0)
-    private val bandGains = FloatArray(10) { 0.0f }
+    // Bien do hien hanh, doi duoc theo nguon dieu khien (DAP +-5 dB, Game EQ +-10 dB)
+    private var minGain = DEFAULT_MIN_GAIN
+    private var maxGain = DEFAULT_MAX_GAIN
+    private var stepDb = 0.5f
+    private var integerBadge = false
+
+    // Mang do loi tung dai tan (dB, tu -5.0 den +5.0); so dai co the doi theo DSP
+    private var bandGains = FloatArray(10) { 0.0f }
+    // Nhan hien thi duoi chan tung dai
+    private var bandLabels: Array<String> = FREQUENCIES.copyOf()
 
     private var selectedBand = -1
     private var isDragging = false
@@ -59,7 +69,40 @@ class DolbyGeqView @JvmOverloads constructor(
 
     private val curvePath = Path()
     private val curveFillPath = Path()
-    private val bandCentersX = FloatArray(10)
+    private var bandCentersX = FloatArray(10)
+
+    // Cau hinh lai so dai tan theo tan so tam DSP tra ve (don vi Hz) va bien do cho phep
+    fun configureBands(
+        centerFreqsHz: IntArray,
+        minGainDb: Float = DEFAULT_MIN_GAIN,
+        maxGainDb: Float = DEFAULT_MAX_GAIN,
+        stepGainDb: Float = 0.5f,
+        useIntegerBadge: Boolean = false,
+    ) {
+        if (centerFreqsHz.isEmpty()) return
+        minGain = minGainDb
+        maxGain = maxGainDb
+        stepDb = stepGainDb
+        integerBadge = useIntegerBadge
+        val count = centerFreqsHz.size
+        bandGains = FloatArray(count) { 0.0f }
+        bandCentersX = FloatArray(count)
+        bandLabels = Array(count) { i -> formatFreqLabel(centerFreqsHz[i]) }
+        selectedBand = -1
+        isDragging = false
+        invalidate()
+    }
+
+    // Doi Hz sang nhan ngan gon (500 -> 500, 1000 -> 1k, 14000 -> 14k)
+    private fun formatFreqLabel(hz: Int): String {
+        return when {
+            hz >= 1000 -> {
+                val k = hz / 1000.0f
+                if (k == k.toInt().toFloat()) "${k.toInt()}k" else "%.1fk".format(k)
+            }
+            else -> hz.toString()
+        }
+    }
 
     init {
         resolveColors()
@@ -168,7 +211,7 @@ class DolbyGeqView @JvmOverloads constructor(
     fun setBandGains(gains: FloatArray) {
         val size = minOf(gains.size, bandGains.size)
         for (i in 0 until size) {
-            bandGains[i] = gains[i].coerceIn(MIN_GAIN, MAX_GAIN)
+            bandGains[i] = gains[i].coerceIn(minGain, maxGain)
         }
         invalidate()
     }
@@ -220,8 +263,8 @@ class DolbyGeqView @JvmOverloads constructor(
 
         val pointsY = FloatArray(bandGains.size)
         for (i in bandGains.indices) {
-            // gain = 5.0 -> topLimitY; gain = -5.0 -> bottomLimitY
-            val normalized = (bandGains[i] - MIN_GAIN) / (MAX_GAIN - MIN_GAIN)
+            // gain = maxGain -> topLimitY; gain = minGain -> bottomLimitY
+            val normalized = (bandGains[i] - minGain) / (maxGain - minGain)
             pointsY[i] = bottomLimitY - (normalized * availableHeight)
         }
 
@@ -267,13 +310,19 @@ class DolbyGeqView @JvmOverloads constructor(
 
             // Nhan tan so duoi chan
             val labelY = height - dpToPx(8f)
-            canvas.drawText(FREQUENCIES[i], cx, labelY, textPaint)
+            canvas.drawText(bandLabels.getOrElse(i) { "" }, cx, labelY, textPaint)
 
             // Neu dang keo band nay, hien thi badge gia tri dB phia tren
             if (isCurrentSelected) {
-                val dbVal = (bandGains[i] * 10f).roundToInt() / 10f
-                val sign = if (dbVal > 0) "+" else ""
-                val text = "$sign$dbVal dB"
+                val text = if (integerBadge) {
+                    val iv = bandGains[i].roundToInt()
+                    val sign = if (iv > 0) "+" else ""
+                    "$sign$iv dB"
+                } else {
+                    val dbVal = (bandGains[i] * 10f).roundToInt() / 10f
+                    val sign = if (dbVal > 0) "+" else ""
+                    "$sign$dbVal dB"
+                }
                 val badgeY = (cy - dpToPx(14f)).coerceAtLeast(dpToPx(16f))
                 canvas.drawText(text, cx, badgeY, valueBadgePaint)
             }
@@ -381,11 +430,15 @@ class DolbyGeqView @JvmOverloads constructor(
         if (availableHeight <= 0) return
 
         val normalized = 1.0f - ((touchY - paddingTop) / availableHeight).coerceIn(0f, 1f)
-        val rawGain = MIN_GAIN + (normalized * (MAX_GAIN - MIN_GAIN))
+        val rawGain = minGain + (normalized * (maxGain - minGain))
 
-        // Lam tron den buoc 0.5 dB
-        val rounded = (rawGain * 2f).roundToInt() / 2f
-        val clamped = rounded.coerceIn(MIN_GAIN, MAX_GAIN)
+        // Lam tron theo buoc stepDb (0.5 dB cho Dolby DAP, 1.0 dB cho Game EQ)
+        val rounded = if (stepDb > 0f) {
+            (rawGain / stepDb).roundToInt() * stepDb
+        } else {
+            rawGain
+        }
+        val clamped = rounded.coerceIn(minGain, maxGain)
 
         if (bandGains[bandIndex] != clamped) {
             bandGains[bandIndex] = clamped

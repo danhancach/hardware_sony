@@ -26,6 +26,7 @@ import com.sonyericsson.soundenhancement.backend.AudioModeTransition
 import com.sonyericsson.soundenhancement.backend.DolbyController
 import com.sonyericsson.soundenhancement.backend.DseeController
 import com.sonyericsson.soundenhancement.backend.EffectPriorityManager
+import com.sonyericsson.soundenhancement.backend.GameEqController
 import com.sonyericsson.soundenhancement.backend.SpatialAudioController
 import com.sonyericsson.soundenhancement.backend.SpeakerPortraitMonoStore
 import com.sonyericsson.soundenhancement.backend.WindNoiseController
@@ -66,6 +67,13 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
     private lateinit var btnDolbyToggleArea: View
     private lateinit var switchDolby: MaterialSwitch
     private lateinit var tvDolbySummary: TextView
+
+    private lateinit var gameEqController: GameEqController
+    private lateinit var btnDolbyGameDetail: View
+    private lateinit var btnDolbyGameToggleArea: View
+    private lateinit var switchDolbyGame: MaterialSwitch
+    private lateinit var tvDolbyGameSummary: TextView
+    private var dolbyGamePreference: SoundLayoutPreference? = null
 
     private lateinit var btnDseeDetail: View
     private lateinit var btnDseeToggleArea: View
@@ -171,6 +179,11 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
             updateUiState()
             saveCurrentAsCustomSettings()
         }
+        parentFragmentManager.setFragmentResultListener(GameEqDetailBottomSheet.RESULT_KEY, this) { _, _ ->
+            if (!isAdded || view == null) return@setFragmentResultListener
+            updateUiState()
+            saveCurrentAsCustomSettings()
+        }
     }
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
@@ -179,6 +192,7 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
         val ctx = requireContext()
         modeManager = AudioModeManager(ctx)
         dolbyController = DolbyController.getInstance(ctx)
+        gameEqController = GameEqController.getInstance(ctx)
         dseeController = DseeController(ctx)
         dseeController.restoreEffect()
         spatialController = SpatialAudioController(ctx)
@@ -224,6 +238,8 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
     override fun onResume() {
         super.onResume()
         activity?.title = getString(R.string.sound_enhance_audio_settings_title)
+        // Day lai trang thai Game EQ sau khi HAL/audio server khoi dong lai
+        gameEqController.syncState()
         updateUiState()
         refreshPriorityAppCount()
     }
@@ -288,6 +304,15 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
         btnDolbyToggleArea = dolbyPref.findViewById(R.id.btn_dolby_toggle_area)
         switchDolby = dolbyPref.findViewById(R.id.switch_dolby)
         tvDolbySummary = dolbyPref.findViewById(R.id.tv_dolby_summary)
+
+        val dolbyGamePref = findPreference<SoundLayoutPreference>(KEY_DOLBY_GAME)
+        dolbyGamePreference = dolbyGamePref
+        if (dolbyGamePref != null) {
+            btnDolbyGameDetail = dolbyGamePref.findViewById(R.id.btn_dolby_game_detail)
+            btnDolbyGameToggleArea = dolbyGamePref.findViewById(R.id.btn_dolby_game_toggle_area)
+            switchDolbyGame = dolbyGamePref.findViewById(R.id.switch_dolby_game)
+            tvDolbyGameSummary = dolbyGamePref.findViewById(R.id.tv_dolby_game_summary)
+        }
 
         val dseePref = findPreference<SoundLayoutPreference>(KEY_DSEE)!!
         btnDseeDetail = dseePref.findViewById(R.id.btn_dsee_detail)
@@ -354,6 +379,20 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
                 scheduleUiRefresh()
             } else {
                 showManagedByRecommendToast()
+            }
+        }
+
+        // Hang Dolby for games (Game EQ): the rieng ngay duoi the Dolby Sound, doc lap che do
+        if (dolbyGamePreference != null) {
+            btnDolbyGameDetail.setOnClickListener {
+                showGameEqDetailBottomSheet()
+            }
+
+            btnDolbyGameToggleArea.setOnClickListener {
+                val newState = !switchDolbyGame.isChecked
+                switchDolbyGame.isChecked = newState
+                gameEqController.setEnabled(newState)
+                updateDolbyGameSummary(newState)
             }
         }
 
@@ -667,6 +706,13 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
             // Mono loa trong: doc lap Recommended/Custom, luon chon duoc
             switchSpeakerPortrait.isChecked = speakerPortraitStore.isEnabled()
 
+            // Game EQ: the rieng, doc lap che do De xuat / Tuy chinh
+            if (dolbyGamePreference != null) {
+                val gameEqOn = gameEqController.isEnabled()
+                switchDolbyGame.isChecked = gameEqOn
+                updateDolbyGameSummary(gameEqOn)
+            }
+
             // 5. Hien thi so ung dung uu tien tu cache (duoc lam moi trong onResume)
             if (cachedPriorityCount >= 0) {
                 tvPriorityCount.text = getString(R.string.sound_enhance_priority_apps_count, cachedPriorityCount)
@@ -693,6 +739,23 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
         btnDseeToggleArea.alpha = alphaValue
         btnThreesixtyDetail.alpha = alphaValue
         btnThreesixtyToggleArea.alpha = alphaValue
+
+        if (dolbyGamePreference != null) {
+            // Dolby for game doc lap voi che do Recommended/Custom -> luon bam duoc
+            switchDolbyGame.isEnabled = true
+            btnDolbyGameToggleArea.isEnabled = true
+            btnDolbyGameToggleArea.alpha = 1.0f
+            btnDolbyGameDetail.alpha = 1.0f
+        }
+    }
+
+    // Dong bo noi dung phu cua the Game EQ theo trang thai cong tac
+    private fun updateDolbyGameSummary(enabled: Boolean) {
+        tvDolbyGameSummary.text = if (enabled) {
+            getString(R.string.sound_enhance_game_eq_toggle_title)
+        } else {
+            getString(R.string.sound_enhance_dolby_game_summary)
+        }
     }
 
     private fun updateHeroIllustration(
@@ -716,6 +779,10 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
 
     private fun showDolbyDetailBottomSheet() {
         DolbyDetailBottomSheet().show(parentFragmentManager, "DolbyDetailBottomSheet")
+    }
+
+    private fun showGameEqDetailBottomSheet() {
+        GameEqDetailBottomSheet().show(parentFragmentManager, "GameEqDetailBottomSheet")
     }
 
     private fun showSpatialDetailBottomSheet() {
@@ -772,6 +839,7 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
 
         private const val KEY_HERO_MODE = "pref_hero_mode"
         private const val KEY_DOLBY = "pref_dolby"
+        private const val KEY_DOLBY_GAME = "pref_dolby_game"
         private const val KEY_DSEE = "pref_dsee"
         private const val KEY_THREESIXTY = "pref_threesixty"
         private const val KEY_SPEAKER_PORTRAIT_MONO = "pref_speaker_portrait_mono"

@@ -148,8 +148,6 @@ class DolbyDetailBottomSheet : BottomSheetDialogFragment() {
     private lateinit var sliderDe: Slider
     private lateinit var rowVl: LinearLayout
     private lateinit var switchVl: MaterialSwitch
-    private lateinit var rowGame: LinearLayout
-    private lateinit var switchGame: MaterialSwitch
     private lateinit var btnResetProfile: MaterialButton
     private lateinit var btnResetGeq: MaterialButton
     private lateinit var dolbyGeqView: DolbyGeqView
@@ -196,17 +194,12 @@ class DolbyDetailBottomSheet : BottomSheetDialogFragment() {
         sliderDe = view.findViewById(R.id.slider_de)
         rowVl = view.findViewById(R.id.row_dolby_vl)
         switchVl = view.findViewById(R.id.switch_volume_leveler)
-        rowGame = view.findViewById(R.id.row_dolby_game)
-        switchGame = view.findViewById(R.id.switch_dolby_game)
         btnResetProfile = view.findViewById(R.id.btn_reset_profile)
         btnResetGeq = view.findViewById(R.id.btn_reset_geq)
         dolbyGeqView = view.findViewById(R.id.dolby_geq_view)
 
         reloadFromProfile()
         setupListeners()
-
-        // Day lai trang thai cong tac game cho PAL sau khi HAL/audio server khoi dong lai
-        dolbyController.syncGameEnhancerParam()
     }
 
     private fun setupListeners() {
@@ -259,14 +252,6 @@ class DolbyDetailBottomSheet : BottomSheetDialogFragment() {
             val next = !switchVl.isChecked
             switchVl.isChecked = next
             dolbyController.setVolumeLevelerEnabled(next)
-        }
-
-        // Cong tac Dolby cho game: doc lap voi profile, chi gui param game_enhancer_active
-        rowGame.setOnClickListener {
-            if (isSyncingUi) return@setOnClickListener
-            val next = !switchGame.isChecked
-            switchGame.isChecked = next
-            dolbyController.setGameEnhancerActive(next)
         }
 
         btnResetProfile.setOnClickListener {
@@ -333,7 +318,6 @@ class DolbyDetailBottomSheet : BottomSheetDialogFragment() {
             updateDeText(deLevel.toInt())
 
             switchVl.isChecked = dolbyController.isVolumeLevelerEnabled()
-            switchGame.isChecked = dolbyController.isGameEnhancerActive()
             dolbyGeqView.setBandGains(dolbyController.getGeqBandGains())
         } finally {
             isSyncingUi = false

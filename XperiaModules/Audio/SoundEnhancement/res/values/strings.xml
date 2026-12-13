@@ -71,6 +71,8 @@
     <string name="sound_enhance_dolby_reset_profile">Reset profile</string>
     <string name="sound_enhance_dolby_game_title">Dolby for games</string>
     <string name="sound_enhance_dolby_game_summary">Optimizes the game equalizer while you play. Turn off to return to the sound profile above.</string>
+    <string name="sound_enhance_game_eq_toggle_title">Game equalizer</string>
+    <string name="sound_enhance_game_eq_unavailable">This device does not support the game equalizer.</string>
 
     <!-- Profiles -->
     <string name="sound_enhance_profile_dynamic">Dynamic</string>

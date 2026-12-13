@@ -106,6 +106,31 @@ class DseeController(context: Context) {
         }
     }
 
+    fun fadeOut(durationMs: Int) {
+        try {
+            audioManager.setParameters("sony_sink_fade=0,$durationMs")
+        } catch (e: Exception) {
+            Log.w(TAG, "fadeOut loi: ${e.message}")
+        }
+    }
+
+    fun fadeIn(durationMs: Int) {
+        try {
+            audioManager.setParameters("sony_sink_fade=1000,$durationMs")
+        } catch (e: Exception) {
+            Log.w(TAG, "fadeIn loi: ${e.message}")
+        }
+    }
+
+    // Day lai dsee_hx_state=1 de AudioFlinger nhan lai tham so va invalidate track
+    fun refreshRateChange() {
+        try {
+            audioManager.setParameters("${AudioConstants.PARAM_DSEE_HX_STATE}=1")
+        } catch (e: Exception) {
+            Log.w(TAG, "refreshRateChange loi: ${e.message}")
+        }
+    }
+
     // Khoi phuc AIDL effect khi khoi tao UI neu DSEE dang bat
     fun restoreEffect() {
         if (isEnabled()) {

@@ -8,6 +8,7 @@ import android.widget.RadioGroup
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.sonyericsson.soundenhancement.R
+import com.sonyericsson.soundenhancement.backend.AudioConstants
 import com.sonyericsson.soundenhancement.backend.AudioModeTransition
 import com.sonyericsson.soundenhancement.backend.DseeController
 
@@ -58,14 +59,22 @@ class DseeDetailBottomSheet : BottomSheetDialogFragment() {
             }
 
             if (dseeController.isEnabled()) {
-                // Tat DSEE truoc de AudioFlinger dong route cu, doi roi bat lai voi rate moi
-                dseeController.setEnabled(false)
-                modeTransition.schedule {
-                    if (!isAdded) return@schedule
-                    dseeController.setUpscaleRate(rate)
-                    dseeController.setEnabled(true)
-                    parentFragmentManager.setFragmentResult(RESULT_KEY, Bundle.EMPTY)
-                }
+                // Fade out that trong AudioFlinger -> doi rate -> AudioFlinger tao lai bo lay mau -> fade in
+                dseeController.fadeOut(AudioConstants.DSEE_FADE_OUT_MS)
+                modeTransition.scheduleSequence(
+                    first = {
+                        if (!isAdded) return@scheduleSequence
+                        dseeController.setUpscaleRate(rate)
+                        // Day lai trang thai de AudioFlinger invalidate track, mo lai output voi rate moi
+                        dseeController.refreshRateChange()
+                    },
+                    second = {
+                        if (!isAdded) return@scheduleSequence
+                        dseeController.fadeIn(AudioConstants.DSEE_FADE_IN_MS)
+                        parentFragmentManager.setFragmentResult(RESULT_KEY, Bundle.EMPTY)
+                    },
+                    gapMs = 300L
+                )
             } else {
                 dseeController.setUpscaleRate(rate)
                 parentFragmentManager.setFragmentResult(RESULT_KEY, Bundle.EMPTY)

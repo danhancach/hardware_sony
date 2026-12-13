@@ -24,14 +24,18 @@ class AudioModeTransition {
         }, delayMs)
     }
 
-    fun scheduleSequence(first: () -> Unit, second: () -> Unit) {
+    fun scheduleSequence(
+        first: () -> Unit,
+        second: () -> Unit,
+        gapMs: Long = EFFECT_GAP_MS
+    ) {
         val token = generation.incrementAndGet()
         handler.post {
             if (generation.get() != token) return@post
             first()
             handler.postDelayed({
                 if (generation.get() == token) second()
-            }, EFFECT_GAP_MS)
+            }, gapMs)
         }
     }
 
