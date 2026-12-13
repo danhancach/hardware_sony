@@ -162,5 +162,16 @@
                 android:value="true" />
         </service>
 
+        <!-- Dong bo che do am thanh khi boot xong (chi chay sau unlock vi dung CE prefs) -->
+        <receiver
+            android:name=".BootCompletedReceiver"
+            android:directBootAware="false"
+            android:exported="true"
+            android:permission="android.permission.RECEIVE_BOOT_COMPLETED">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
     </application>
 </manifest>

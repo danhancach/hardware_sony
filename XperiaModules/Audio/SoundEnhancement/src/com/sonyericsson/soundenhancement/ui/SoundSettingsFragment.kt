@@ -240,6 +240,9 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
         activity?.title = getString(R.string.sound_enhance_audio_settings_title)
         // Day lai trang thai Game EQ sau khi HAL/audio server khoi dong lai
         gameEqController.syncState()
+        if (!isCurrentModeCustom()) {
+            ensureRecommendedEffectsActive()
+        }
         updateUiState()
         refreshPriorityAppCount()
     }
@@ -501,11 +504,12 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
     private fun initCustomSettingsIfFirstTime() {
         val prefs = requireContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         if (!prefs.contains("custom_settings_initialized")) {
+            val isCustom = isCurrentModeCustom()
             prefs.edit()
                 .putBoolean("custom_settings_initialized", true)
-                .putBoolean("custom_saved_dolby", dolbyController.isEnabled())
-                .putBoolean("custom_saved_dsee", dseeController.isEnabled())
-                .putBoolean("custom_saved_spatial", spatialController.isEnabled())
+                .putBoolean("custom_saved_dolby", if (isCustom) dolbyController.isEnabled() else true)
+                .putBoolean("custom_saved_dsee", if (isCustom) dseeController.isEnabled() else true)
+                .putBoolean("custom_saved_spatial", if (isCustom) spatialController.isEnabled() else false)
                 .putInt("custom_saved_spatial_profile", spatialController.getProfile())
                 .putInt("custom_saved_dolby_profile", dolbyController.getProfile())
                 .apply()
@@ -600,6 +604,32 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
         )
     }
 
+    // Bao dam Dolby + DSEE duoc bat va tat 360 khi dang o che do De xuat
+    private fun ensureRecommendedEffectsActive() {
+        val spatialOn = spatialController.isEnabled()
+        val dolbyOn = dolbyController.isEnabled()
+        val dseeOn = dseeController.isEnabled()
+        if (!spatialOn && dolbyOn && dseeOn) {
+            return
+        }
+        // Chuyen doi tuan tu em ai: Tat 360 truoc de tranh xung dot voi DSEE
+        if (spatialOn) {
+            spatialController.setEnabled(false)
+        }
+        // Bat Dolby truoc, sau do moi mo DSEE de tranh hai route doi dau dong thoi
+        modeTransition.scheduleSequence(
+            first = {
+                if (!isAdded || view == null) return@scheduleSequence
+                if (!dolbyController.isEnabled()) dolbyController.setEnabled(true)
+            },
+            second = {
+                if (!isAdded || view == null) return@scheduleSequence
+                if (!dseeController.isEnabled()) dseeController.setEnabled(true)
+                updateUiState()
+            },
+        )
+    }
+
     private fun applyMode(mode: String) {
         val currentMode = modeManager.getAudioEffectMode()
         // Neu che do nay da dang duoc kich hoat, khong re-apply de tranh lam dut doan DSP audio gay tieng pop
@@ -615,22 +645,7 @@ class SoundSettingsFragment : SettingsBasePreferenceFragment() {
             // Luu lai cai dat tuy chinh truoc khi he thong de xuat ghi de
             saveCurrentAsCustomSettings()
             modeManager.setAudioEffectMode(mode)
-            // Chuyen doi tuan tu em ai: Tat 360 truoc de tranh xung dot voi DSEE
-            if (spatialController.isEnabled()) {
-                spatialController.setEnabled(false)
-            }
-            // Bat Dolby truoc, sau do moi mo DSEE de tranh hai route doi dau dong thoi
-            modeTransition.scheduleSequence(
-                first = {
-                    if (!isAdded || view == null) return@scheduleSequence
-                    if (!dolbyController.isEnabled()) dolbyController.setEnabled(true)
-                },
-                second = {
-                    if (!isAdded || view == null) return@scheduleSequence
-                    if (!dseeController.isEnabled()) dseeController.setEnabled(true)
-                    updateUiState()
-                },
-            )
+            ensureRecommendedEffectsActive()
         }
         updateUiState()
     }
