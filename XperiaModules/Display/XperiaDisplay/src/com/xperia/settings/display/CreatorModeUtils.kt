@@ -11,11 +11,12 @@ import android.content.Context
 import android.hardware.display.ColorDisplayManager
 import android.os.DeadObjectException
 import android.os.RemoteException
+import android.os.ServiceManager
 import android.util.Log
 import android.view.Display
-import vendor.semc.hardware.display.V2_0.IDisplay
-import vendor.semc.hardware.display.V2_0.IDisplayCallback
-import vendor.semc.hardware.display.V2_0.PccMatrix
+import vendor.semc.hardware.aidldisplay.IDisplay
+import vendor.semc.hardware.aidldisplay.IDisplayCallback
+import vendor.semc.hardware.aidldisplay.PccMatrix
 
 import com.xperia.settings.display.server.DisplayTransformManager
 
@@ -47,8 +48,11 @@ class CreatorModeUtils private constructor(private val context: Context) : IDisp
         var last: Exception? = null
         for (attempt in 1..8) {
             try {
-                val service = IDisplay.getService()
-                    ?: throw Exception("SEMC Display HIDL getService() returned null")
+                val binder = ServiceManager.waitForDeclaredService("${IDisplay.DESCRIPTOR}/default")
+                    ?: ServiceManager.getService("${IDisplay.DESCRIPTOR}/default")
+                    ?: throw Exception("SEMC Display AIDL not found")
+                val service = IDisplay.Stub.asInterface(binder)
+                    ?: throw Exception("SEMC Display AIDL asInterface null")
                 // Thay stub truoc setup de applyPccMatrix khong goi peer da chet
                 service.registerCallback(this)
                 callbackRegistered = true
@@ -145,6 +149,10 @@ class CreatorModeUtils private constructor(private val context: Context) : IDisp
         service.registerCallback(this)
         callbackRegistered = true
     }
+
+    override fun getInterfaceVersion(): Int = VERSION
+
+    override fun getInterfaceHash(): String = HASH
 
     override fun onWhiteBalanceMatrixChanged(matrix: PccMatrix) {
         val r = matrix.red

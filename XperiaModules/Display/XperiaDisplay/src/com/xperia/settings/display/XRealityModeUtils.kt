@@ -8,9 +8,10 @@ package com.xperia.settings.display
 
 import android.content.Context
 import android.hardware.display.ColorDisplayManager
+import android.os.ServiceManager
 import android.util.Log
 
-import vendor.semc.hardware.display.V2_0.IDisplay
+import vendor.semc.hardware.aidldisplay.IDisplay
 
 /**
  * X-Reality Pro — tyty path (Evolution 10/8 XperiaDisplay):
@@ -26,7 +27,11 @@ class XRealityModeUtils(private val context: Context) {
             context.getSystemService(ColorDisplayManager::class.java)
                     ?: throw Exception("Display manager is NULL")
     private val semcDisplayService: IDisplay by lazy {
-        val service = IDisplay.getService() ?: throw Exception("SEMC Display HIDL not found")
+        val binder = ServiceManager.waitForDeclaredService("${IDisplay.DESCRIPTOR}/default")
+            ?: ServiceManager.getService("${IDisplay.DESCRIPTOR}/default")
+            ?: throw Exception("SEMC Display AIDL not found")
+        val service = IDisplay.Stub.asInterface(binder)
+            ?: throw Exception("SEMC Display AIDL asInterface null")
         service.setup()
         service
     }

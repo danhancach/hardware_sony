@@ -1,0 +1,4 @@
+service vendor.semc.hardware.aidldisplay /vendor/bin/hw/vendor.semc.hardware.aidldisplay-service
+    class hal
+    user system
+    group system readproc

@@ -1,0 +1,8 @@
+<manifest version="1.0" type="device">
+    <hal format="aidl">
+        <name>vendor.semc.hardware.aidldisplay</name>
+        <version>1</version>
+        <fqname>IDisplay/default</fqname>
+        <fqname>IFramerateController/default</fqname>
+    </hal>
+</manifest>

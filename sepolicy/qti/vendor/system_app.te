@@ -4,6 +4,7 @@ allow system_app hal_nfc_default:binder call;
 allow system_app hal_power_default:binder call;
 allow system_app hal_sensors_default:binder call;
 
+allow system_app vendor_hal_disp_service:service_manager find;
 allow system_app vendor_hal_disp_hwservice:hwservice_manager find;
 
 allow system_app hal_miscta_service:service_manager find;
