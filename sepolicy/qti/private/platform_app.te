@@ -2,3 +2,8 @@
 # Vendor-only rules on platform_app_36_202604 do not always apply at runtime; allow here too.
 allow platform_app_36 hal_swiqi_service:service_manager find;
 allow priv_app_36 hal_swiqi_service:service_manager find;
+
+get_prop(platform_app, display_xrfm_prop)
+get_prop(platform_app_36, display_xrfm_prop)
+get_prop(platform_app, display_color_prop)
+get_prop(platform_app_36, display_color_prop)

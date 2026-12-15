@@ -1,4 +1,7 @@
 sony.screen_brightness    u:object_r:display_brightness_prop:s0
+persist.service.xrfm.mode                       u:object_r:display_xrfm_prop:s0
+persist.sony.colorgamut.current.mode            u:object_r:display_color_prop:s0
+persist.sony.display.dynamic_tone_mapping.mode  u:object_r:display_color_prop:s0
 audio.sys.noisy.broadcast.delay  u:object_r:audio_config_prop:s0 exact int
 audio.sys.offload.pstimeout.secs u:object_r:audio_config_prop:s0 exact int
 persist.vendor.bt.a2dp_offload_cap u:object_r:vendor_bluetooth_prop:s0 exact string

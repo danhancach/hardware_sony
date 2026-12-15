@@ -4,14 +4,22 @@ allow devicesetting_app {
     activity_service
     activity_task_service
     audio_service
+    audioserver_service
     autofill_service
     color_display_service
     content_capture_service
     game_service
     gpu_service
     lineage_livedisplay_service
+    mediaextractor_service
+    mediametrics_service
+    mediaserver_service
     netstats_service
+    sensorservice_service
     surfaceflinger_service
     virtual_device_service
     voiceinteraction_service
 }:service_manager find;
+
+set_prop(devicesetting_app, display_xrfm_prop)
+set_prop(devicesetting_app, display_color_prop)
