@@ -21,7 +21,7 @@ class EffectPriorityManager(private val context: Context) {
     private val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private val packageManager: PackageManager = context.packageManager
 
-    // Danh sach 33 app mac dinh tu audio_app_white_list.xml
+    // Danh sach 33 app nhac tu audio_app_white_list.xml (mac dinh tat, nguoi dung tu bat thu cong)
     val presetApps = listOf(
         "com.spotify.music",
         "com.google.android.music",
@@ -59,17 +59,6 @@ class EffectPriorityManager(private val context: Context) {
     )
     private val presetAppSet = presetApps.toHashSet()
 
-    // Doc danh sach app loai tru khoi preset
-    fun getExcludedPresets(): MutableSet<String> {
-        val param = audioManager.getParameters(AudioConstants.PARAM_SUPPORTED_APPS_EXCLUDE) ?: ""
-        val result = mutableSetOf<String>()
-        if (param.contains("=")) {
-            val list = param.substringAfter("=").split(",")
-            result.addAll(list.filter { it.isNotBlank() })
-        }
-        return result
-    }
-
     // Doc danh sach app do nguoi dung them
     fun getUserRegisteredApps(): MutableSet<String> {
         val param = audioManager.getParameters(AudioConstants.PARAM_SUPPORTED_APPS_USER) ?: ""
@@ -83,17 +72,16 @@ class EffectPriorityManager(private val context: Context) {
 
     // Lay toan bo danh sach cac app de hien thi tren UI
     fun loadAllPriorityApps(): List<PriorityAppItem> {
-        val excluded = getExcludedPresets()
         val userApps = getUserRegisteredApps()
         val appItems = mutableListOf<PriorityAppItem>()
 
-        // 1. Cac ung dung trong danh sach preset co tren thiet bi
+        // 1. Cac ung dung trong danh sach goi y co tren thiet bi (mac dinh tat)
         for (pkg in presetApps) {
             try {
                 val appInfo = packageManager.getApplicationInfo(pkg, 0)
                 val label = packageManager.getApplicationLabel(appInfo).toString()
                 val icon = packageManager.getApplicationIcon(appInfo)
-                val isEnabled = !excluded.contains(pkg)
+                val isEnabled = userApps.contains(pkg)
                 appItems.add(PriorityAppItem(pkg, label, icon, isPreset = true, isEnabled = isEnabled))
             } catch (e: PackageManager.NameNotFoundException) {
                 // App chua duoc cai, bo qua
@@ -129,42 +117,29 @@ class EffectPriorityManager(private val context: Context) {
         return appItems.sortedWith(compareBy({ !it.isEnabled }, { it.appName }))
     }
 
-    // Bat hoac tat uu tien cho mot ung dung
+    // Bat hoac tat uu tien cho mot ung dung (opt-in thong nhat qua user_registed)
     fun toggleAppPriority(pkg: String, enable: Boolean) {
-        val isPreset = presetAppSet.contains(pkg)
-        if (isPreset) {
-            val excluded = getExcludedPresets()
-            if (enable) {
-                excluded.remove(pkg)
-            } else {
-                excluded.add(pkg)
-            }
-            audioManager.setParameters("${AudioConstants.PARAM_SUPPORTED_APPS_EXCLUDE}=${excluded.joinToString(",")}")
+        val userApps = getUserRegisteredApps()
+        if (enable) {
+            userApps.add(pkg)
         } else {
-            val userApps = getUserRegisteredApps()
-            if (enable) {
-                userApps.add(pkg)
-            } else {
-                userApps.remove(pkg)
-            }
-            audioManager.setParameters("${AudioConstants.PARAM_SUPPORTED_APPS_USER}=${userApps.joinToString(",")}")
+            userApps.remove(pkg)
         }
+        audioManager.setParameters("${AudioConstants.PARAM_SUPPORTED_APPS_USER}=${userApps.joinToString(",")}")
     }
 
     // Dem so luong app dang duoc bat uu tien
     fun getActivePriorityAppCount(): Int {
-        val excluded = getExcludedPresets()
         val userApps = getUserRegisteredApps()
         var count = 0
-        for (pkg in presetApps) {
+        for (pkg in userApps) {
             try {
                 packageManager.getApplicationInfo(pkg, 0)
-                if (!excluded.contains(pkg)) count++
-            } catch (e: Exception) {
-                // Bo qua
+                count++
+            } catch (e: PackageManager.NameNotFoundException) {
+                // App da bi go, bo qua
             }
         }
-        count += userApps.size
         return count
     }
 }
