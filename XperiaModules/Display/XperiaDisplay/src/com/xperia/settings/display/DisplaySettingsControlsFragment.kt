@@ -23,9 +23,14 @@ class DisplaySettingsControlsFragment : SettingsBasePreferenceFragment(), Prefer
     override fun onResume() {
         super.onResume()
         activity?.title = getString(R.string.display_settings_title)
+        controller.refreshAutoCreatorAppsSummary(this)
     }
 
     override fun onPreferenceChange(preference: Preference, newValue: Any?): Boolean {
-        return controller.onPreferenceChange(this, preference, newValue)
+        val changed = controller.onPreferenceChange(this, preference, newValue)
+        if (changed && preference.key == XREALITY_MODE_KEY) {
+            (parentFragment as? DisplaySettingsLandscapeFragment)?.showDemoVideoPage()
+        }
+        return changed
     }
 }

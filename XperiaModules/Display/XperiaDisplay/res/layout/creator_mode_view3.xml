@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <FrameLayout
+        android:id="@+id/xreality_demo_container"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/creator_mode_preview_height"
+        android:background="#FF000000"
+        android:clickable="true"
+        android:focusable="true">
+
+        <TextureView
+            android:id="@+id/xreality_demo_video"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <ImageButton
+            android:id="@+id/xreality_demo_play_pause"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_video_control_button"
+            android:contentDescription="@string/xreality_video_play"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_video_play" />
+
+    </FrameLayout>
+</LinearLayout>

@@ -9,6 +9,19 @@
         app:iconSpaceReserved="false">
 
         <com.xperia.settings.preferences.SecureSettingSwitchPreference
+            app:key="switchAutoMode"
+            android:defaultValue="true"
+            app:iconSpaceReserved="false"
+            app:title="@string/display_auto_enable"
+            app:summary="@string/display_auto_summary" />
+
+        <Preference
+            app:key="autoCreatorApps"
+            app:iconSpaceReserved="false"
+            app:title="@string/display_auto_apps_title"
+            app:summary="@string/display_auto_apps_summary_empty" />
+
+        <com.xperia.settings.preferences.SecureSettingSwitchPreference
             app:key="switchCreatorMode"
             app:iconSpaceReserved="false"
             app:title="@string/display_cm_enable"

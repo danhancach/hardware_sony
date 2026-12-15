@@ -42,6 +42,26 @@ class DisplaySettingsLandscapeFragment : Fragment() {
         return root
     }
 
+    override fun onResume() {
+        super.onResume()
+        previewHelper?.onResume()
+    }
+
+    override fun onPause() {
+        previewHelper?.onPause()
+        super.onPause()
+    }
+
+    override fun onDestroyView() {
+        previewHelper?.release()
+        previewHelper = null
+        super.onDestroyView()
+    }
+
+    fun showDemoVideoPage() {
+        previewHelper?.showDemoVideoPage()
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         previewHelper?.savePageIndex(outState)

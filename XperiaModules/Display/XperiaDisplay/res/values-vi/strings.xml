@@ -9,11 +9,20 @@
     <string name="app_name">Xperia Display</string>
 
     <string name="display_settings_title">Cài đặt chất lượng hình ảnh</string>
-    <string name="display_setting_summary">Điều chỉnh chất lượng hình ảnh với Creator Mode</string>
+    <string name="display_setting_summary">Điều chỉnh chất lượng hình ảnh với Tự động, Creator Mode và X1™ for mobile</string>
     <string name="display_cm_header">Dải màu và độ tương phản</string>
+    <string name="display_auto_enable">Tự động</string>
+    <string name="display_auto_summary">Dùng chế độ Chuẩn kèm X1™ for mobile sẵn sàng cho video SDR, và tự động chuyển sang Creator Mode cho ứng dụng đã chọn cùng nội dung HDR/dải màu rộng.</string>
+    <string name="display_auto_apps_title">Ứng dụng dùng Creator Mode</string>
+    <string name="display_auto_apps_summary_count">Đang bật cho %1$d ứng dụng</string>
+    <string name="display_auto_apps_summary_empty">Chọn ứng dụng tự động dùng Creator Mode</string>
+    <string name="display_auto_apps_reset">Khôi phục mặc định</string>
+    <string name="display_auto_apps_reset_summary">Đặt lại danh sách ứng dụng Creator Mode mặc định</string>
     <string name="display_cm_enable">Creator Mode</string>
     <string name="display_cm_summary">Tái hiện chân thực tầm nhìn của người sáng tạo qua hiển thị độ nét cao và xử lý hình ảnh tương thích dải màu BT.2020 và màu 10-bit theo chuẩn HDR.</string>
-    <string name="display_xrp_enable">X-Reality Pro for Mobile</string>
-    <string name="display_xrp_summary">Chế độ hiển thị theo phong cách Bravia Engine, tối ưu độ tương phản và màu sắc để nâng cao trải nghiệm xem.</string>
+    <string name="display_xrp_enable">Nâng cao chất lượng video (X1™ for mobile)</string>
+    <string name="display_xrp_summary">Nâng cao độ tương phản và màu sắc cho video SDR gần chuẩn HDR bằng X1™ for mobile trong các ứng dụng được hỗ trợ. Chỉ hoạt động ở chế độ Chuẩn.</string>
     <string name="display_settings_footer">Ứng dụng hỗ trợ dải màu rộng sẽ tự hiển thị theo màu gốc.\n\n\nVideo HDR ở chế độ toàn màn hình sẽ tự động hiển thị với Creator Mode.</string>
+    <string name="xreality_video_play">Phát video demo</string>
+    <string name="xreality_video_pause">Tạm dừng video demo</string>
 </resources>

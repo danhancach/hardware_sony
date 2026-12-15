@@ -8,10 +8,13 @@ package com.xperia.settings.display
 
 import android.app.ActivityTaskManager
 import android.content.Context
+import android.content.Intent
 import android.hardware.display.ColorDisplayManager
 import android.os.DeadObjectException
 import android.os.RemoteException
 import android.os.ServiceManager
+import android.os.SystemProperties
+import android.os.UserHandle
 import android.util.Log
 import android.view.Display
 import vendor.semc.hardware.aidldisplay.IDisplay
@@ -83,19 +86,25 @@ class CreatorModeUtils private constructor(private val context: Context) : IDisp
     val isEnabled: Boolean
         get() = DisplayModeSettings.isCreatorEnabled(context)
 
-    fun setMode(enabled: Boolean): Boolean {
+    fun applyRuntimeMode(enabled: Boolean): Boolean {
         return try {
             // Chi dang ky HAL; khong apply persisted (tranh Standard xen khi bat Creator)
             registerCallbackIfNeeded()
             applyMode(enabled)
-            DisplayModeSettings.setCreatorEnabled(context, enabled)
             synchronized(this) { initialized = true }
-            Log.i(TAG, "Creator Mode enabled=$enabled")
+            Log.i(TAG, "Creator Mode runtime enabled=$enabled")
             true
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to set Creator Mode enabled=$enabled", e)
+            Log.e(TAG, "Failed to set Creator Mode runtime enabled=$enabled", e)
             false
         }
+    }
+
+    fun setMode(enabled: Boolean): Boolean {
+        if (!applyRuntimeMode(enabled)) return false
+        DisplayModeSettings.setCreatorEnabled(context, enabled)
+        Log.i(TAG, "Creator Mode enabled=$enabled")
+        return true
     }
 
     fun ensureInitialized() {
@@ -139,6 +148,23 @@ class CreatorModeUtils private constructor(private val context: Context) : IDisp
 
         semcDisplayService.set_color_mode(
             if (creatorEnabled) CGAMUT_MODE_CREATOR else CGAMUT_MODE_STANDARD
+        )
+
+        notifySwiqiColorGamutMode(creatorEnabled)
+    }
+
+    private fun notifySwiqiColorGamutMode(creatorEnabled: Boolean) {
+        SystemProperties.set(
+            PROP_COLORGAMUT_CURRENT_MODE,
+            if (creatorEnabled) SWIQI_MODE_CREATOR else SWIQI_MODE_STANDARD
+        )
+        val intent = Intent(ACTION_SYSTEM_COLORGAMUT_MODE_CHANGED).apply {
+            setPackage(PACKAGE_SWIQI_SYSTEM_SERVICE)
+        }
+        context.applicationContext.sendBroadcastAsUser(
+            intent,
+            UserHandle.SYSTEM,
+            PERMISSION_SYSTEM_COLORGAMUT_MODE_CHANGED,
         )
     }
 
@@ -214,6 +240,14 @@ class CreatorModeUtils private constructor(private val context: Context) : IDisp
         private const val COLOR_MODE_AUTOMATIC = 3
         private const val LEVEL_COLOR_MATRIX_CREATOR_MODE = 5690
         private const val PCC_IDENTITY_EPS = 0.02f
+        private const val PROP_COLORGAMUT_CURRENT_MODE = "persist.sony.colorgamut.current.mode"
+        private const val SWIQI_MODE_CREATOR = "0"
+        private const val SWIQI_MODE_STANDARD = "1"
+        private const val ACTION_SYSTEM_COLORGAMUT_MODE_CHANGED =
+            "com.sonymobile.SYSTEM_COLORGAMUT_MODE_CHANGED"
+        private const val PERMISSION_SYSTEM_COLORGAMUT_MODE_CHANGED =
+            "com.sonymobile.permission.SYSTEM_COLORGAMUT_MODE_CHANGED"
+        private const val PACKAGE_SWIQI_SYSTEM_SERVICE = "com.sonymobile.swiqisystemservice"
 
         @Volatile
         private var instance: CreatorModeUtils? = null

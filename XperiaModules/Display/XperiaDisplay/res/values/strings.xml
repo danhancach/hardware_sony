@@ -11,17 +11,27 @@
 
     <!-- Display Settings -->
     <string name="display_settings_title">Image Quality Settings</string>
-    <string name="display_setting_summary">Adjust image quality using creator mode</string>
+    <string name="display_setting_summary">Adjust image quality with Auto, Creator Mode, and X1™ for mobile</string>
     <string name="display_cm_header">Color Gamut and Contrast</string>
+    <string name="display_auto_enable">Auto</string>
+    <string name="display_auto_summary">Uses Standard mode with X1™ for mobile ready for SDR videos, and automatically switches to Creator Mode for selected apps and HDR/wide-color content.</string>
+    <string name="display_auto_apps_title">Apps in Creator Mode</string>
+    <string name="display_auto_apps_summary_count">%1$d apps enabled</string>
+    <string name="display_auto_apps_summary_empty">Choose apps that automatically use Creator Mode</string>
+    <string name="display_auto_apps_reset">Reset to defaults</string>
+    <string name="display_auto_apps_reset_summary">Restore recommended Creator Mode app list</string>
     <string name="display_cm_enable">Creator Mode</string>
     <string name="display_cm_summary">Provide a faithful reproduction of the creator\'s intended vision through high definition display and specially developed image processing compatible with BT.2020 color gamut and 10-bit color of HDR specification.</string>
-    <string name="display_xrp_enable">X-Reality Pro for Mobile</string>
-    <string name="display_xrp_summary">An additional Bravia Engine inspired display mode to enhance your viewing experience with optimized contrast and colors.</string>
+    <string name="display_xrp_enable">Video image enhancement (X1™ for mobile)</string>
+    <string name="display_xrp_summary">Enhances SDR video contrast and colors toward HDR quality using X1™ for mobile in supported apps. Only active in Standard mode.</string>
     <string name="display_settings_footer">Apps that support a wide color gamut will automatically be shown in their original colors.\n\n\nHDR videos in fullscreen mode will be automatically displayed with Creator Mode.</string>
 
     <!-- Display Mode Preview Images -->
     <string name="creator_mode_content_description" translatable="false">Creator Mode Preview</string>
     <string name="xreality_mode_content_description" translatable="false">X-Reality Preview</string>
+    <string name="xreality_video_demo_content_description" translatable="false">X1 Video Demo Preview</string>
+    <string name="xreality_video_play">Play demo video</string>
+    <string name="xreality_video_pause">Pause demo video</string>
 
     <!-- Creator Mode Previous Image Button -->
     <string name="creator_mode_previous" translatable="false">Previous</string>

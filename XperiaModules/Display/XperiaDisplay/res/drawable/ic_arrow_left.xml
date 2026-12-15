@@ -8,9 +8,8 @@
     android:height="18dp"
     android:viewportWidth="960"
     android:viewportHeight="960"
-    android:tint="?attr/colorOnSurfaceVariant"
     android:autoMirrored="true">
     <path
-        android:fillColor="@android:color/white"
+        android:fillColor="@color/settingslib_materialColorOnSurfaceVariant"
         android:pathData="M639,880L239,480L639,80L710,151L381,480L710,809L639,880Z"/>
 </vector>

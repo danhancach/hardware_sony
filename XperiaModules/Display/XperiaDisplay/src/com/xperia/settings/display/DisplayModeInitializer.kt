@@ -21,15 +21,26 @@ object DisplayModeInitializer {
         synchronized(lock) {
             if (initialized) return
             val appContext = context.applicationContext
-            val creatorMode = CreatorModeUtils.get(appContext)
-            val xRealityMode = XRealityModeUtils(appContext)
+            if (DisplayModeSettings.isAutoEnabled(appContext)) {
+                if (!DisplayModeSettings.isAutoConfigured(appContext)) {
+                    // Dong bo trang thai mac dinh cua Auto vao Settings.Secure o lan khoi dong dau
+                    DisplayModeSettings.setAutoEnabled(appContext, true)
+                    DisplayModeSettings.setCreatorEnabled(appContext, true)
+                    DisplayModeSettings.setXRealityEnabled(appContext, true)
+                }
+                AutoDisplayModeController.get(appContext).start()
+            } else {
+                val creatorMode = CreatorModeUtils.get(appContext)
+                val xRealityMode = XRealityModeUtils(appContext)
 
-            if (creatorMode.isEnabled && xRealityMode.isEnabled) {
-                xRealityMode.setMode(false)
+                if (creatorMode.isEnabled && xRealityMode.isEnabled) {
+                    xRealityMode.setMode(false)
+                }
+
+                creatorMode.ensureInitialized()
+                xRealityMode.ensureInitialized()
             }
-
-            creatorMode.ensureInitialized()
-            xRealityMode.ensureInitialized()
+            HdrToneMappingController.get(appContext).ensureInitialized()
             initialized = true
             Log.i(TAG, "Display modes initialized")
         }
@@ -38,8 +49,10 @@ object DisplayModeInitializer {
     fun reset() {
         synchronized(lock) {
             initialized = false
+            AutoDisplayModeController.resetInitialization()
             CreatorModeUtils.resetInitialization()
             XRealityModeUtils.resetInitialization()
+            HdrToneMappingController.resetInitialization()
         }
     }
 }
