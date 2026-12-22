@@ -47,7 +47,7 @@ ndk::ScopedAStatus HighTouchPollingRate::getEnabled(bool* _aidl_return) {
 ndk::ScopedAStatus HighTouchPollingRate::setEnabled(bool enabled) {
     bool result;
     if (enabled)
-        result = send_cmd(kPanelFrameRatePath, TOUCH_RATE_PREFIX "3");
+        result = send_cmd(kPanelFrameRatePath, TOUCH_RATE_PREFIX "4");
     else
         result = send_cmd(kPanelFrameRatePath, TOUCH_RATE_PREFIX "2");
 
