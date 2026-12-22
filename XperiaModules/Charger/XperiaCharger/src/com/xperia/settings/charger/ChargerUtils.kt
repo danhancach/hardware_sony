@@ -125,9 +125,9 @@ class ChargerUtils(private val context: Context) {
         val batteryStatus = context.registerReceiver(
             null,
             IntentFilter(Intent.ACTION_BATTERY_CHANGED)
-        ) ?: return
-        val level = batteryStatus.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
-        if (level != -1) {
+        )
+        val level = batteryStatus?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+        if (level != -1 || isHSPCEnabled || !mainSwitch) {
             updateChargingState(level)
         }
     }
@@ -144,6 +144,12 @@ class ChargerUtils(private val context: Context) {
         }
 
         if (!mainSwitch) {
+            // Nha chan sac neu truoc do HSPC bat khi Battery Care dang tat
+            if (readSysfs(chargingInterruptionNode) != "0" &&
+                writeSysfs(chargingInterruptionNode, "0")
+            ) {
+                Log.i(TAG, "HSPC/control inactive: charging resumed")
+            }
             return
         }
 
@@ -301,6 +307,15 @@ class ChargerUtils(private val context: Context) {
             Log.i(TAG, "Wrote LineageSettings $name=$value via call")
         } catch (e: Exception) {
             Log.w(TAG, "Failed to write LineageSettings $name", e)
+        }
+    }
+
+    private fun readSysfs(path: String): String? {
+        return try {
+            File(path).takeIf { it.exists() }?.readText()?.trim()
+        } catch (e: IOException) {
+            Log.w(TAG, "Error reading $path: ${e.message}")
+            null
         }
     }
 
