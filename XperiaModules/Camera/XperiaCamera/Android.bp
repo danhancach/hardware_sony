@@ -1,0 +1,32 @@
+//
+// Copyright (C) 2026 XperiaLabs Project
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+
+android_app {
+    name: "XperiaCamera",
+    defaults: ["SettingsLibDefaults"],
+
+    srcs: [
+        "src/**/*.kt",
+    ],
+    resource_dirs: ["res"],
+
+    certificate: "platform",
+    platform_apis: true,
+    system_ext_specific: true,
+    privileged: true,
+
+    static_libs: [
+        "XperiaSettingsBase",
+        "androidx.appcompat_appcompat",
+        "androidx.core_core",
+        "androidx.core_core-ktx",
+        "androidx.preference_preference",
+    ],
+
+    optimize: {
+        proguard_flags_files: ["proguard.flags"],
+    },
+}

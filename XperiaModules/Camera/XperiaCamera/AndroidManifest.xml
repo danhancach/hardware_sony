@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 XperiaLabs Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+          package="com.xperia.settings.camera"
+          android:versionCode="1"
+          android:versionName="1.0"
+          android:sharedUserId="android.uid.system">
+
+    <application
+        android:name=".XperiaCameraApplication"
+        android:label="@string/app_name"
+        android:enableOnBackInvokedCallback="true"
+        android:theme="@style/Theme.SubSettingsBase.Expressive">
+
+        <activity
+            android:name=".CameraSettingsActivity"
+            android:exported="true"
+            android:theme="@style/Theme.SubSettingsBase.Expressive"
+            android:icon="@drawable/ic_camera_settings"
+            android:label="@string/camera_settings_title">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

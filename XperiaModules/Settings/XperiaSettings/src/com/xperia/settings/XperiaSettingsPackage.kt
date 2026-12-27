@@ -20,6 +20,8 @@ class XperiaSettingsPackage(private val fragment: PreferenceFragmentCompat) {
     private val displayClassName = "com.xperia.settings.display.DisplaySettingsActivity"
     private val audioPackageName = "com.sonyericsson.soundenhancement"
     private val audioClassName = "com.sonyericsson.soundenhancement.AudioEffectMenuActivity"
+    private val cameraPackageName = "com.xperia.settings.camera"
+    private val cameraClassName = "com.xperia.settings.camera.CameraSettingsActivity"
     private val batteryPackageName = "com.xperia.settings.charger"
     private val batteryClassName = "com.xperia.settings.charger.ChargerSettingsActivity"
     private val cpuPackageName = "com.xperia.settings.cpu"
@@ -93,6 +95,24 @@ class XperiaSettingsPackage(private val fragment: PreferenceFragmentCompat) {
 
         soundPref?.isVisible = false
         category?.isVisible = false
+    }
+
+    fun setupCameraSettings() {
+        try {
+            val packageInfo = pm?.getPackageInfo(cameraPackageName, PackageManager.GET_ACTIVITIES)
+            if (packageInfo != null && PackageInfoCompat.getLongVersionCode(packageInfo) >= 1) {
+                fragment.findPreference<Preference>("camera_settings")?.isVisible = true
+                fragment.findPreference<Preference>("camera_settings")?.intent = Intent().apply {
+                    setClassName(cameraPackageName, cameraClassName)
+                }
+            } else {
+                fragment.findPreference<Preference>("camera_settings")?.isVisible = false
+                fragment.findPreference<PreferenceCategory>("camera")?.isVisible = false
+            }
+        } catch (e: PackageManager.NameNotFoundException) {
+            fragment.findPreference<Preference>("camera_settings")?.isVisible = false
+            fragment.findPreference<PreferenceCategory>("camera")?.isVisible = false
+        }
     }
 
     fun setupBatterySettings() {

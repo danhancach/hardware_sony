@@ -1,0 +1,2 @@
+# Cho phep somc-cam-unlock qua adb shell tren userdebug/eng
+userdebug_or_eng(`set_prop(shell, xperia_camera_unlock_prop)')

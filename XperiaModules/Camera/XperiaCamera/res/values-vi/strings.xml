@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright (C) 2026 XperiaLabs Project
+  SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="app_name">Xperia Camera</string>
+    <string name="camera_settings_title">Mở khóa API Camera</string>
+    <string name="camera_enable_title">Bật cầu nối Camera2 API Sony</string>
+
+    <string name="camera_preset_title">Cấu hình mẫu</string>
+    <string name="camera_compat_title">Lớp tương thích HAL</string>
+    <string name="camera_compat_summary">Chuẩn hóa các tag ZSL, OIS, EIS và Face Detect để ứng dụng bên thứ 3 không bị lỗi HAL</string>
+
+    <string name="camera_cat_photo">Zoom &amp; Chụp ảnh</string>
+    <string name="camera_hybrid_zoom_title">In-Sensor Zoom (48MP ISZ)</string>
+    <string name="camera_hybrid_zoom_summary">Bật zoom crop cảm biến không suy hao 2x–6x trên camera chính</string>
+    <string name="camera_super_res_title">Zoom siêu phân giải</string>
+    <string name="camera_mfnr_title">Giảm nhiễu đa khung hình (MFNR)</string>
+    <string name="camera_mfnr_summary">Giảm nhiễu ảnh bằng xử lý ghép đa khung hình của Sony</string>
+    <string name="camera_hq_snap_title">Chụp nhanh chất lượng cao</string>
+    <string name="camera_hq_snap_summary">Ưu tiên độ chi tiết và độ nét khi chụp ảnh tĩnh</string>
+    <string name="camera_still_hdr_title">HDR ảnh tĩnh Sony</string>
+    <string name="camera_low_light_title">Chụp thiếu sáng</string>
+    <string name="camera_low_light_summary">Tăng độ sáng và chi tiết khi chụp trong môi trường tối</string>
+
+    <string name="camera_cat_video">Quay video</string>
+    <string name="camera_video_stab_title">Chống rung SteadyShot</string>
+    <string name="camera_video_hdr_title">Video HDR đa khung hình</string>
+    <string name="camera_video_hdr_summary">Mở rộng dải tương phản động khi quay video</string>
+    <string name="camera_video_iso_smooth_title">Làm mượt ISO khi quay</string>
+    <string name="camera_video_iso_smooth_summary">Chuyển đổi độ nhạy sáng mượt mà hơn khi quay video</string>
+
+    <string name="camera_cat_af_effects">Lấy nét &amp; Hiệu ứng Sony</string>
+    <string name="camera_eye_af_title">Lấy nét theo mắt (Eye AF)</string>
+    <string name="camera_product_review_title">Chế độ giới thiệu sản phẩm</string>
+    <string name="camera_product_review_summary">Ưu tiên lấy nét vật thể đưa lại gần ống kính</string>
+    <string name="camera_color_tone_title">Creative Look</string>
+    <string name="camera_cinema_title">Cinema Profile</string>
+    <string name="camera_bokeh_mode_title">Chế độ xóa phông Sony</string>
+    <string name="camera_bokeh_mode_summary">Bật xóa phông đa camera trên camera sau</string>
+    <string name="camera_bokeh_strength_title">Mức độ xóa phông</string>
+    <string name="camera_skin_smooth_title">Làm mịn da</string>
+
+    <string name="camera_cat_advanced">Nâng cao</string>
+    <string name="camera_af_drive_title">Chế độ lấy nét tự động</string>
+    <string name="camera_power_save_title">Chế độ tiết kiệm pin</string>
+    <string name="camera_debug_title">Ghi log debug chi tiết</string>
+    <string name="camera_debug_summary">Ghi thông tin tag can thiệp vào logcat (SonyCameraUnlock)</string>
+    <string name="camera_reset_title">Đặt lại mặc định</string>
+    <string name="camera_reset_summary">Khôi phục cấu hình GCam Safe và xóa các tùy chỉnh riêng</string>
+    <string name="camera_reset_done">Đã đặt lại cấu hình API Camera về mặc định</string>
+
+    <string name="camera_settings_footer">Mở khóa các tính năng Camera2 độc quyền của Sony cho ứng dụng bên thứ 3 (như GCam). Ứng dụng camera gốc Sony tự động được loại trừ. Thay đổi có hiệu lực ngay cho phiên camera mới và giữ qua khởi động lại.</string>
+
+    <string-array name="camera_preset_entries">
+        <item>GCam Safe (Khuyên dùng)</item>
+        <item>Sony Full (Mở tối đa ảnh &amp; video)</item>
+        <item>Tùy chỉnh</item>
+        <item>Tắt (Chỉ giữ tương thích HAL)</item>
+    </string-array>
+
+    <string-array name="camera_off_on_auto_entries">
+        <item>Tắt</item>
+        <item>Bật</item>
+        <item>Tự động</item>
+    </string-array>
+
+    <string-array name="camera_still_hdr_entries">
+        <item>Tắt</item>
+        <item>Tự động</item>
+        <item>HDR đa khung hình</item>
+        <item>HDR đơn khung hình</item>
+    </string-array>
+
+    <string-array name="camera_video_stab_entries">
+        <item>Tắt</item>
+        <item>Tiêu chuẩn</item>
+        <item>Chủ động thông minh (Intelligent Active)</item>
+    </string-array>
+
+    <string-array name="camera_eye_af_entries">
+        <item>Tắt</item>
+        <item>Người</item>
+        <item>Người &amp; Động vật</item>
+    </string-array>
+
+    <string-array name="camera_color_tone_entries">
+        <item>Tắt</item>
+        <item>Look 01</item>
+        <item>Look 03</item>
+        <item>Look 04</item>
+        <item>Look 06</item>
+        <item>Look 07</item>
+        <item>Look 08</item>
+        <item>Look 11</item>
+    </string-array>
+
+    <string-array name="camera_cinema_entries">
+        <item>Tắt</item>
+        <item>Profile 01</item>
+        <item>Profile 02</item>
+        <item>Profile 03</item>
+        <item>Profile 04</item>
+        <item>Profile 05</item>
+        <item>Profile 06</item>
+        <item>Profile 07</item>
+        <item>Profile 08</item>
+        <item>Profile 09</item>
+    </string-array>
+
+    <string-array name="camera_percent_entries">
+        <item>0%</item>
+        <item>25%</item>
+        <item>50%</item>
+        <item>75%</item>
+        <item>100%</item>
+    </string-array>
+
+    <string-array name="camera_af_drive_entries">
+        <item>Mặc định ứng dụng</item>
+        <item>AF-S (Đơn)</item>
+        <item>AF-C (Liên tục)</item>
+        <item>AF-A (Tự động)</item>
+    </string-array>
+
+    <string-array name="camera_power_save_entries">
+        <item>Tắt</item>
+        <item>Tiết kiệm thấp</item>
+        <item>Tiết kiệm tối đa</item>
+    </string-array>
+</resources>

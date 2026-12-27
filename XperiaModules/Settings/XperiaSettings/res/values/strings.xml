@@ -19,6 +19,11 @@
     <string name="audio_settings_title">Audio Settings</string>
     <string name="audio_settings_summary">Elevate your sound quality with the Dolby Sound EQ and 360 Reality Audio Upmix for a remarkable and immersive audio playback experience</string>
 
+    <!-- Camera Settings -->
+    <string name="camera_title">Camera</string>
+    <string name="camera_settings_title">Camera API Unlock</string>
+    <string name="camera_settings_summary">Unlock Sony In-Sensor Zoom, MFNR, SteadyShot, Eye AF and Creative Look for third-party camera apps</string>
+
     <!-- Battery Settings -->
     <string name="charging_title">Battery</string>
     <string name="charger_settings_title">Charging management</string>

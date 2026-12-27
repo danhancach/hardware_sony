@@ -55,6 +55,26 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        android:key="camera"
+        app:iconSpaceReserved="false"
+        android:title="@string/camera_title">
+
+        <Preference
+            android:key="camera_settings"
+            app:iconSpaceReserved="false"
+            android:icon="@drawable/ic_camera_settings"
+            android:title="@string/camera_settings_title"
+            android:summary="@string/camera_settings_summary"
+            android:persistent="false">
+            <intent
+                android:action="android.intent.action.MAIN"
+                android:targetPackage="com.xperia.settings.camera"
+                android:targetClass="com.xperia.settings.camera.CameraSettingsActivity" />
+        </Preference>
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:key="charger"
         app:iconSpaceReserved="false"
         android:title="@string/charging_title">

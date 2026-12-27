@@ -1,0 +1,2 @@
+# cameraserver doc persist.somc.cam.* cho Sony Camera2 API unlock bridge
+get_prop(cameraserver, xperia_camera_unlock_prop)

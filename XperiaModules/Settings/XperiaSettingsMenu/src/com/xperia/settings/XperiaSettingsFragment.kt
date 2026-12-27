@@ -20,6 +20,7 @@ class XperiaSettingsFragment : SettingsBasePreferenceFragment() {
         val xperiaSettingsPackage = XperiaSettingsPackage(this)
         xperiaSettingsPackage.setupDisplaySettings()
         xperiaSettingsPackage.setupAudioSettings()
+        xperiaSettingsPackage.setupCameraSettings()
         xperiaSettingsPackage.setupBatterySettings()
         xperiaSettingsPackage.setupCpuSettings()
         xperiaSettingsPackage.setupExtMonSettings()

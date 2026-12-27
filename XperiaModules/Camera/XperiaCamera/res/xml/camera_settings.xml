@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright (C) 2026 XperiaLabs Project
+  SPDX-License-Identifier: Apache-2.0
+-->
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:title="@string/camera_settings_title">
+
+    <com.android.settingslib.widget.MainSwitchPreference
+        android:defaultValue="true"
+        android:key="somc_cam_enable"
+        android:title="@string/camera_enable_title" />
+
+    <com.android.settingslib.widget.UntitledPreferenceCategory
+        android:key="cat_general"
+        app:iconSpaceReserved="false">
+
+        <ListPreference
+            android:key="somc_cam_preset"
+            android:title="@string/camera_preset_title"
+            android:summary="%s"
+            android:entries="@array/camera_preset_entries"
+            android:entryValues="@array/camera_preset_values"
+            android:defaultValue="gcam_safe"
+            android:persistent="false"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
+            android:key="somc_cam_compat"
+            android:title="@string/camera_compat_title"
+            android:summary="@string/camera_compat_summary"
+            android:persistent="false"
+            app:iconSpaceReserved="false" />
+
+    </com.android.settingslib.widget.UntitledPreferenceCategory>
+
+    <PreferenceCategory
+        android:key="cat_photo"
+        android:title="@string/camera_cat_photo"
+        app:iconSpaceReserved="false">
+
+        <SwitchPreferenceCompat
+            android:key="somc_cam_hybrid_zoom"
+            android:title="@string/camera_hybrid_zoom_title"
+            android:summary="@string/camera_hybrid_zoom_summary"
+            android:persistent="false"
+            app:iconSpaceReserved="false" />
+
+        <ListPreference
+            android:key="somc_cam_super_res"
+            android:title="@string/camera_super_res_title"
+            android:summary="%s"
+            android:entries="@array/camera_off_on_auto_entries"
+            android:entryValues="@array/camera_off_on_auto_values"
+            android:persistent="false"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
+            android:key="somc_cam_mfnr"
+            android:title="@string/camera_mfnr_title"
+            android:summary="@string/camera_mfnr_summary"
+            android:persistent="false"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
+            android:key="somc_cam_hq_snap"
+            android:title="@string/camera_hq_snap_title"
+            android:summary="@string/camera_hq_snap_summary"
+            android:persistent="false"
+            app:iconSpaceReserved="false" />
+
+        <ListPreference
+            android:key="somc_cam_still_hdr"
+            android:title="@string/camera_still_hdr_title"
+            android:summary="%s"
+            android:entries="@array/camera_still_hdr_entries"
+            android:entryValues="@array/camera_still_hdr_values"
+            android:persistent="false"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
+            android:key="somc_cam_low_light"
+            android:title="@string/camera_low_light_title"
+            android:summary="@string/camera_low_light_summary"
+            android:persistent="false"
+            app:iconSpaceReserved="false" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="cat_video"
+        android:title="@string/camera_cat_video"
+        app:iconSpaceReserved="false">
+
+        <ListPreference
+            android:key="somc_cam_video_stab"
+            android:title="@string/camera_video_stab_title"
+            android:summary="%s"
+            android:entries="@array/camera_video_stab_entries"
+            android:entryValues="@array/camera_video_stab_values"
+            android:persistent="false"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
+            android:key="somc_cam_video_hdr"
+            android:title="@string/camera_video_hdr_title"
+            android:summary="@string/camera_video_hdr_summary"
+            android:persistent="false"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
+            android:key="somc_cam_video_iso_smooth"
+            android:title="@string/camera_video_iso_smooth_title"
+            android:summary="@string/camera_video_iso_smooth_summary"
+            android:persistent="false"
+            app:iconSpaceReserved="false" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="cat_af_effects"
+        android:title="@string/camera_cat_af_effects"
+        app:iconSpaceReserved="false">
+
+        <ListPreference
+            android:key="somc_cam_eye_af"
+            android:title="@string/camera_eye_af_title"
+            android:summary="%s"
+            android:entries="@array/camera_eye_af_entries"
+            android:entryValues="@array/camera_eye_af_values"
+            android:persistent="false"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
+            android:key="somc_cam_product_review"
+            android:title="@string/camera_product_review_title"
+            android:summary="@string/camera_product_review_summary"
+            android:persistent="false"
+            app:iconSpaceReserved="false" />
+
+        <ListPreference
+            android:key="somc_cam_color_tone"
+            android:title="@string/camera_color_tone_title"
+            android:summary="%s"
+            android:entries="@array/camera_color_tone_entries"
+            android:entryValues="@array/camera_color_tone_values"
+            android:persistent="false"
+            app:iconSpaceReserved="false" />
+
+        <ListPreference
+            android:key="somc_cam_cinema"
+            android:title="@string/camera_cinema_title"
+            android:summary="%s"
+            android:entries="@array/camera_cinema_entries"
+            android:entryValues="@array/camera_cinema_values"
+            android:persistent="false"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
+            android:key="somc_cam_bokeh_mode"
+            android:title="@string/camera_bokeh_mode_title"
+            android:summary="@string/camera_bokeh_mode_summary"
+            android:persistent="false"
+            app:iconSpaceReserved="false" />
+
+        <ListPreference
+            android:key="somc_cam_bokeh_strength"
+            android:title="@string/camera_bokeh_strength_title"
+            android:summary="%s"
+            android:entries="@array/camera_percent_entries"
+            android:entryValues="@array/camera_percent_values"
+            android:persistent="false"
+            app:iconSpaceReserved="false" />
+
+        <ListPreference
+            android:key="somc_cam_skin_smooth"
+            android:title="@string/camera_skin_smooth_title"
+            android:summary="%s"
+            android:entries="@array/camera_percent_entries"
+            android:entryValues="@array/camera_percent_values"
+            android:persistent="false"
+            app:iconSpaceReserved="false" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="cat_advanced"
+        android:title="@string/camera_cat_advanced"
+        app:iconSpaceReserved="false">
+
+        <ListPreference
+            android:key="somc_cam_af_drive"
+            android:title="@string/camera_af_drive_title"
+            android:summary="%s"
+            android:entries="@array/camera_af_drive_entries"
+            android:entryValues="@array/camera_af_drive_values"
+            android:persistent="false"
+            app:iconSpaceReserved="false" />
+
+        <ListPreference
+            android:key="somc_cam_power_save"
+            android:title="@string/camera_power_save_title"
+            android:summary="%s"
+            android:entries="@array/camera_power_save_entries"
+            android:entryValues="@array/camera_power_save_values"
+            android:persistent="false"
+            app:iconSpaceReserved="false" />
+
+        <SwitchPreferenceCompat
+            android:key="somc_cam_debug"
+            android:title="@string/camera_debug_title"
+            android:summary="@string/camera_debug_summary"
+            android:persistent="false"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:key="somc_cam_reset"
+            android:title="@string/camera_reset_title"
+            android:summary="@string/camera_reset_summary"
+            android:persistent="false"
+            app:iconSpaceReserved="false" />
+
+    </PreferenceCategory>
+
+    <com.android.settingslib.widget.FooterPreference
+        android:key="somc_cam_footer"
+        android:title="@string/camera_settings_footer"
+        android:selectable="false" />
+
+</PreferenceScreen>

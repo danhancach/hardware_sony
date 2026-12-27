@@ -16,6 +16,10 @@
     <string name="audio_settings_title">Cài đặt âm thanh</string>
     <string name="audio_settings_summary">Nâng tầm chất lượng âm thanh với Dolby Sound EQ và 360 Reality Audio Upmix cho trải nghiệm nghe sống động, bao trùm</string>
 
+    <string name="camera_title">Camera</string>
+    <string name="camera_settings_title">Mở khóa API Camera</string>
+    <string name="camera_settings_summary">Mở khóa In-Sensor Zoom, MFNR, SteadyShot, Eye AF và Creative Look của Sony cho ứng dụng camera bên thứ 3</string>
+
     <string name="charging_title">Pin</string>
     <string name="charger_settings_title">Quản lý sạc pin</string>
     <string name="charger_settings_summary">Tối ưu tuổi thọ pin bằng cách giới hạn mức sạc và tinh chỉnh các tùy chọn sạc khác</string>

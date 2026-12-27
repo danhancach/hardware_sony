@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright (C) 2026 XperiaLabs Project
+  SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="app_name">Xperia Camera</string>
+    <string name="camera_settings_title">Camera API Unlock</string>
+    <string name="camera_enable_title">Enable Sony Camera2 API bridge</string>
+
+    <string name="camera_preset_title">Profile preset</string>
+    <string name="camera_compat_title">HAL compatibility layer</string>
+    <string name="camera_compat_summary">Sanitize unsupported ZSL, OIS, EIS and Face Detect tags for third-party apps</string>
+
+    <string name="camera_cat_photo">Zoom &amp; Still Photo</string>
+    <string name="camera_hybrid_zoom_title">In-Sensor Zoom (48MP ISZ)</string>
+    <string name="camera_hybrid_zoom_summary">Enable lossless 2x–6x sensor crop zoom on main camera</string>
+    <string name="camera_super_res_title">Super Resolution Zoom</string>
+    <string name="camera_mfnr_title">Multi-frame noise reduction (MFNR)</string>
+    <string name="camera_mfnr_summary">Reduce image noise using Sony multi-frame fusion</string>
+    <string name="camera_hq_snap_title">High quality snapshot</string>
+    <string name="camera_hq_snap_summary">Prioritize detail and clarity for still captures</string>
+    <string name="camera_still_hdr_title">Sony Still HDR</string>
+    <string name="camera_low_light_title">Low-light shot</string>
+    <string name="camera_low_light_summary">Enhance brightness and detail in dark scenes</string>
+
+    <string name="camera_cat_video">Video</string>
+    <string name="camera_video_stab_title">SteadyShot stabilization</string>
+    <string name="camera_video_hdr_title">Video multi-frame HDR</string>
+    <string name="camera_video_hdr_summary">Expand dynamic range while recording video</string>
+    <string name="camera_video_iso_smooth_title">ISO sensitivity smoothing</string>
+    <string name="camera_video_iso_smooth_summary">Smooth exposure and ISO transitions during recording</string>
+
+    <string name="camera_cat_af_effects">Focus &amp; Sony Effects</string>
+    <string name="camera_eye_af_title">Real-time Eye AF</string>
+    <string name="camera_product_review_title">Product showcase mode</string>
+    <string name="camera_product_review_summary">Prioritize focusing on objects held close to the lens</string>
+    <string name="camera_color_tone_title">Creative Look</string>
+    <string name="camera_cinema_title">Cinema profile</string>
+    <string name="camera_bokeh_mode_title">Sony Bokeh mode</string>
+    <string name="camera_bokeh_mode_summary">Enable multi-camera portrait blur on logical back camera</string>
+    <string name="camera_bokeh_strength_title">Bokeh strength</string>
+    <string name="camera_skin_smooth_title">Soft skin effect</string>
+
+    <string name="camera_cat_advanced">Advanced</string>
+    <string name="camera_af_drive_title">Autofocus drive mode</string>
+    <string name="camera_power_save_title">Power save mode</string>
+    <string name="camera_debug_title">Verbose debug logging</string>
+    <string name="camera_debug_summary">Log metadata overrides to logcat (SonyCameraUnlock)</string>
+    <string name="camera_reset_title">Reset to defaults</string>
+    <string name="camera_reset_summary">Restore GCam Safe preset and clear custom overrides</string>
+    <string name="camera_reset_done">Camera API settings reset to defaults</string>
+
+    <string name="camera_settings_footer">Unlocks proprietary Sony Camera2 features for third-party apps (such as GCam). Stock Sony camera apps are excluded automatically. Changes apply to new camera sessions immediately and persist across reboots.</string>
+
+    <string-array name="camera_preset_entries">
+        <item>GCam Safe (Recommended)</item>
+        <item>Sony Full (All photo &amp; video APIs)</item>
+        <item>Custom</item>
+        <item>Off (Compatibility only)</item>
+    </string-array>
+    <string-array name="camera_preset_values" translatable="false">
+        <item>gcam_safe</item>
+        <item>sony_full</item>
+        <item>custom</item>
+        <item>off</item>
+    </string-array>
+
+    <string-array name="camera_off_on_auto_entries">
+        <item>Off</item>
+        <item>On</item>
+        <item>Auto</item>
+    </string-array>
+    <string-array name="camera_off_on_auto_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+
+    <string-array name="camera_still_hdr_entries">
+        <item>Off</item>
+        <item>Auto</item>
+        <item>Multi-frame HDR</item>
+        <item>Single-frame HDR</item>
+    </string-array>
+    <string-array name="camera_still_hdr_values" translatable="false">
+        <item>0</item>
+        <item>2</item>
+        <item>1</item>
+        <item>3</item>
+    </string-array>
+
+    <string-array name="camera_video_stab_entries">
+        <item>Off</item>
+        <item>Standard</item>
+        <item>Intelligent Active</item>
+    </string-array>
+    <string-array name="camera_video_stab_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+
+    <string-array name="camera_eye_af_entries">
+        <item>Off</item>
+        <item>Human</item>
+        <item>Human &amp; Animal</item>
+    </string-array>
+    <string-array name="camera_eye_af_values" translatable="false">
+        <item>0</item>
+        <item>2</item>
+        <item>1</item>
+    </string-array>
+
+    <string-array name="camera_color_tone_entries">
+        <item>Off</item>
+        <item>Look 01</item>
+        <item>Look 03</item>
+        <item>Look 04</item>
+        <item>Look 06</item>
+        <item>Look 07</item>
+        <item>Look 08</item>
+        <item>Look 11</item>
+    </string-array>
+    <string-array name="camera_color_tone_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>3</item>
+        <item>4</item>
+        <item>6</item>
+        <item>7</item>
+        <item>8</item>
+        <item>11</item>
+    </string-array>
+
+    <string-array name="camera_cinema_entries">
+        <item>Off</item>
+        <item>Profile 01</item>
+        <item>Profile 02</item>
+        <item>Profile 03</item>
+        <item>Profile 04</item>
+        <item>Profile 05</item>
+        <item>Profile 06</item>
+        <item>Profile 07</item>
+        <item>Profile 08</item>
+        <item>Profile 09</item>
+    </string-array>
+    <string-array name="camera_cinema_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
+        <item>7</item>
+        <item>8</item>
+        <item>9</item>
+    </string-array>
+
+    <string-array name="camera_percent_entries">
+        <item>0%</item>
+        <item>25%</item>
+        <item>50%</item>
+        <item>75%</item>
+        <item>100%</item>
+    </string-array>
+    <string-array name="camera_percent_values" translatable="false">
+        <item>0</item>
+        <item>25</item>
+        <item>50</item>
+        <item>75</item>
+        <item>100</item>
+    </string-array>
+
+    <string-array name="camera_af_drive_entries">
+        <item>App default</item>
+        <item>AF-S (Single)</item>
+        <item>AF-C (Continuous)</item>
+        <item>AF-A (Automatic)</item>
+    </string-array>
+    <string-array name="camera_af_drive_values" translatable="false">
+        <item>-1</item>
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+
+    <string-array name="camera_power_save_entries">
+        <item>Off</item>
+        <item>Low power</item>
+        <item>Ultra low power</item>
+    </string-array>
+    <string-array name="camera_power_save_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+</resources>

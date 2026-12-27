@@ -1,0 +1,2 @@
+# XperiaCamera: ghi persist.somc.cam.* tu app he thong
+set_prop(system_app, xperia_camera_unlock_prop)
