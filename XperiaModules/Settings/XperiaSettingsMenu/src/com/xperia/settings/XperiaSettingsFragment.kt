@@ -23,6 +23,7 @@ class XperiaSettingsFragment : SettingsBasePreferenceFragment() {
         xperiaSettingsPackage.setupCameraSettings()
         xperiaSettingsPackage.setupBatterySettings()
         xperiaSettingsPackage.setupCpuSettings()
+        xperiaSettingsPackage.setupStorageSettings()
         xperiaSettingsPackage.setupExtMonSettings()
         xperiaSettingsPackage.setupUSBASettings()
         xperiaSettingsPackage.setupDSMSettings()

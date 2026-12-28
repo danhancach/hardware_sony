@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 XperiaLabs Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="app_name">Xperia Storage</string>
+    <string name="storage_settings_title">Extend storage to SD card</string>
+
+    <string name="sd_intro_text">Automatically save files written to selected folders directly onto the microSD card. If the SD card is removed unexpectedly, files safely fall back to internal storage and resume saving to the SD card once reinserted.</string>
+    <string name="sd_redirect_enable_title">Save to SD card</string>
+
+    <string name="sd_status_title">SD card status</string>
+    <string name="sd_status_mounted_active">%1$s • %2$s free of %3$s (Redirect active)</string>
+    <string name="sd_status_mounted_ready">%1$s • %2$s free of %3$s (Ready)</string>
+    <string name="sd_status_unmounted_fallback">SD card not detected — temporarily saving to internal storage, will resume automatically when reinserted</string>
+    <string name="sd_status_unmounted_idle">No SD card inserted</string>
+    <string name="sd_default_label">SD card</string>
+
+    <string name="sd_cat_folders">Redirected folders</string>
+    <string name="sd_folder_summary">Save to SD card/%1$s</string>
+    <string name="sd_custom_folder_summary">Save to SD card/%1$s • Long press to remove</string>
+    <string name="sd_add_custom_folder_title">Add custom folder</string>
+    <string name="sd_add_custom_folder_summary">Choose a subfolder on internal storage</string>
+    <string name="sd_custom_folder_invalid">Please choose a subfolder inside internal storage</string>
+    <string name="sd_custom_folder_exists">Folder is already in the list</string>
+    <string name="sd_custom_folder_added">Added folder: %1$s</string>
+    <string name="sd_remove_folder_title">Remove custom folder?</string>
+    <string name="sd_remove_folder_message">Remove "%1$s" from the list? Existing files are not deleted.</string>
+    <string name="sd_remove">Remove</string>
+    <string name="sd_cancel">Cancel</string>
+</resources>

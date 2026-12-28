@@ -18,6 +18,7 @@ TARGET_SUPPORTS_SOUND_ENHANCEMENT_ADDON ?= false
 TARGET_SUPPORTS_SOUND_ENHANCEMENT_DTS ?= false
 TARGET_SUPPORTS_EUICC ?= false
 TARGET_SUPPORTS_CAMERA_API_UNLOCK ?= false
+TARGET_SUPPORTS_SD_STORAGE_REDIRECT ?= false
 
 PRODUCT_SOONG_NAMESPACES += \
     $(LOCAL_PATH)/XperiaModules
@@ -103,4 +104,9 @@ endif
 ifeq ($(TARGET_SUPPORTS_CAMERA_API_UNLOCK),true)
 include hardware/sony/XperiaModules/Camera/XperiaCamera/sepolicy/SEPolicy.mk
 PRODUCT_PACKAGES += XperiaCamera
+endif
+
+# SD Storage Redirect
+ifeq ($(TARGET_SUPPORTS_SD_STORAGE_REDIRECT),true)
+PRODUCT_PACKAGES += XperiaStorage
 endif

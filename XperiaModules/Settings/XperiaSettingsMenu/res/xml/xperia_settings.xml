@@ -127,6 +127,26 @@
     </PreferenceCategory>
 
     <PreferenceCategory
+        android:key="storage"
+        app:iconSpaceReserved="false"
+        android:title="@string/storage_title">
+
+        <Preference
+            android:key="storage_settings"
+            app:iconSpaceReserved="false"
+            android:icon="@drawable/ic_sd_storage"
+            android:title="@string/storage_settings_title"
+            android:summary="@string/storage_settings_summary"
+            android:persistent="false">
+            <intent
+                android:action="android.intent.action.MAIN"
+                android:targetPackage="com.xperia.settings.storage"
+                android:targetClass="com.xperia.settings.storage.StorageSettingsActivity" />
+        </Preference>
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
         android:key="usb"
         app:iconSpaceReserved="false"
         android:title="@string/usb_title">

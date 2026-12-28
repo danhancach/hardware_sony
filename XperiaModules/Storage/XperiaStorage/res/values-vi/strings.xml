@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 XperiaLabs Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="app_name">Lưu trữ Xperia</string>
+    <string name="storage_settings_title">Mở rộng lưu trữ vào thẻ nhớ</string>
+
+    <string name="sd_intro_text">Tự động chuyển tệp lưu vào các thư mục đã chọn sang thẻ nhớ microSD. Khi tháo thẻ đột ngột, hệ thống tự chuyển về bộ nhớ trong và tự khôi phục lưu sang thẻ nhớ ngay khi lắp lại.</string>
+    <string name="sd_redirect_enable_title">Lưu vào thẻ nhớ</string>
+
+    <string name="sd_status_title">Trạng thái thẻ nhớ</string>
+    <string name="sd_status_mounted_active">%1$s • Còn trống %2$s / %3$s (Đang hoạt động)</string>
+    <string name="sd_status_mounted_ready">%1$s • Còn trống %2$s / %3$s (Sẵn sàng)</string>
+    <string name="sd_status_unmounted_fallback">Không phát hiện thẻ nhớ — tạm lưu về bộ nhớ trong, tự khôi phục khi lắp lại thẻ</string>
+    <string name="sd_status_unmounted_idle">Chưa gắn thẻ nhớ</string>
+    <string name="sd_default_label">Thẻ nhớ SD</string>
+
+    <string name="sd_cat_folders">Thư mục chuyển hướng</string>
+    <string name="sd_folder_summary">Lưu vào Thẻ nhớ/%1$s</string>
+    <string name="sd_custom_folder_summary">Lưu vào Thẻ nhớ/%1$s • Nhấn giữ để xóa</string>
+    <string name="sd_add_custom_folder_title">Thêm thư mục riêng</string>
+    <string name="sd_add_custom_folder_summary">Chọn thư mục con trên bộ nhớ trong</string>
+    <string name="sd_custom_folder_invalid">Vui lòng chọn một thư mục con trên bộ nhớ trong</string>
+    <string name="sd_custom_folder_exists">Thư mục đã có trong danh sách</string>
+    <string name="sd_custom_folder_added">Đã thêm thư mục: %1$s</string>
+    <string name="sd_remove_folder_title">Xóa thư mục riêng?</string>
+    <string name="sd_remove_folder_message">Xóa "%1$s" khỏi danh sách? Các tệp đã lưu sẽ không bị xóa.</string>
+    <string name="sd_remove">Xóa</string>
+    <string name="sd_cancel">Hủy</string>
+</resources>

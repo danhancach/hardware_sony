@@ -26,6 +26,8 @@ class XperiaSettingsPackage(private val fragment: PreferenceFragmentCompat) {
     private val batteryClassName = "com.xperia.settings.charger.ChargerSettingsActivity"
     private val cpuPackageName = "com.xperia.settings.cpu"
     private val cpuClassName = "com.xperia.settings.cpu.CpuSettingsActivity"
+    private val storagePackageName = "com.xperia.settings.storage"
+    private val storageClassName = "com.xperia.settings.storage.StorageSettingsActivity"
     private val extmonPackageName = "com.sonymobile.extmonitorapp"
     private val extmonClassName = "com.sonymobile.extmonitorapp.settings.SettingsAppLauncherActivity"
     private val usbaPackageName = "jp.co.sony.mc.usbextoutaudio"
@@ -151,6 +153,24 @@ class XperiaSettingsPackage(private val fragment: PreferenceFragmentCompat) {
         } catch (e: PackageManager.NameNotFoundException) {
             fragment.findPreference<Preference>("cpu_settings")?.isVisible = false
             fragment.findPreference<PreferenceCategory>("cpu")?.isVisible = false
+        }
+    }
+
+    fun setupStorageSettings() {
+        try {
+            val packageInfo = pm?.getPackageInfo(storagePackageName, PackageManager.GET_ACTIVITIES)
+            if (packageInfo != null && PackageInfoCompat.getLongVersionCode(packageInfo) >= 1) {
+                fragment.findPreference<Preference>("storage_settings")?.isVisible = true
+                fragment.findPreference<Preference>("storage_settings")?.intent = Intent().apply {
+                    setClassName(storagePackageName, storageClassName)
+                }
+            } else {
+                fragment.findPreference<Preference>("storage_settings")?.isVisible = false
+                fragment.findPreference<PreferenceCategory>("storage")?.isVisible = false
+            }
+        } catch (e: PackageManager.NameNotFoundException) {
+            fragment.findPreference<Preference>("storage_settings")?.isVisible = false
+            fragment.findPreference<PreferenceCategory>("storage")?.isVisible = false
         }
     }
 

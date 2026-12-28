@@ -30,6 +30,10 @@
     <string name="cpu_settings_title">CPU</string>
     <string name="cpu_settings_summary">Tùy chỉnh cấu hình CPU</string>
 
+    <string name="storage_title">SDcard</string>
+    <string name="storage_settings_title">Mở rộng lưu trữ vào thẻ nhớ</string>
+    <string name="storage_settings_summary">Chuyển hướng tệp lưu trong các thư mục đã chọn sang thẻ nhớ microSD</string>
+
     <string name="usb_title">USB</string>
     <string name="usb_em_title">Màn hình ngoài</string>
     <string name="usb_em_summary">Bật ứng dụng Màn hình ngoài để tùy chỉnh camera ngoài và dùng màn hình Xperia làm khung ngắm chính xác, màu sắc trung thực</string>

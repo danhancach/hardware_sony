@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 XperiaLabs Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:title="@string/storage_settings_title">
+
+    <com.android.settingslib.widget.TopIntroPreference
+        android:key="sd_intro"
+        android:title="@string/sd_intro_text" />
+
+    <com.android.settingslib.widget.MainSwitchPreference
+        android:key="sd_redirect_enable"
+        android:title="@string/sd_redirect_enable_title" />
+
+    <Preference
+        android:key="sd_status"
+        android:icon="@drawable/ic_sd_storage"
+        android:selectable="false"
+        android:title="@string/sd_status_title"
+        app:allowDividerBelow="true" />
+
+    <PreferenceCategory
+        android:key="cat_folders"
+        android:title="@string/sd_cat_folders" />
+
+</PreferenceScreen>

@@ -36,6 +36,11 @@
     <string name="cpu_settings_title">CPU</string>
     <string name="cpu_settings_summary">Customize CPU configuration</string>
 
+    <!-- Storage -->
+    <string name="storage_title">SDcard</string>
+    <string name="storage_settings_title">Extend storage to SD card</string>
+    <string name="storage_settings_summary">Redirect files saved in selected folders to the microSD card</string>
+
     <!-- USB Section | External Monitor -->
     <string name="usb_title">USB</string>
     <string name="usb_em_title">External Monitor</string>
