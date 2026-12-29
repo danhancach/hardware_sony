@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cap quyen privapp cai dat ung dung tu deletable-app cho XperiaSettingsMenu -->
+<permissions>
+    <privapp-permissions package="com.xperia.settings">
+        <permission name="android.permission.INSTALL_PACKAGES"/>
+    </privapp-permissions>
+</permissions>

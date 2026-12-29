@@ -22,4 +22,14 @@ android_app {
     optimize: {
         proguard_flags_files: ["proguard.flags"],
     },
+
+    required: ["com.xperia.settings.xml"],
+}
+
+prebuilt_etc {
+    sub_dir: "permissions",
+    name: "com.xperia.settings.xml",
+    filename: "com.xperia.settings.xml",
+    src: "com.xperia.settings.xml",
+    system_ext_specific: true,
 }

@@ -14,6 +14,7 @@
 
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.WRITE_SETTINGS"/>
+    <uses-permission android:name="android.permission.INSTALL_PACKAGES"/>
 
     <application
         android:name=".XperiaSettingsApplication"
@@ -28,6 +29,9 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </receiver>
+
+        <receiver android:name=".DeletableAppInstallReceiver"
+                  android:exported="false" />
 
         <provider
             android:name="androidx.startup.InitializationProvider"
