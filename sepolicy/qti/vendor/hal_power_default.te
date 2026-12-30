@@ -2,3 +2,29 @@ allow hal_power_default vendor_latency_device:chr_file rw_file_perms;
 
 rw_dir_file(hal_power_default, sysfs_dp)
 rw_dir_file(hal_power_default, sysfs_tsp)
+
+# Quyen cho android.hardware.power-service.sony-libperfmgr (libperfmgr + ADPF)
+typeattribute hal_power_default mlstrustedsubject;
+
+allow hal_power_default sysfs_devices_system_cpu:file rw_file_perms;
+allow hal_power_default vendor_sysfs_kgsl:dir r_dir_perms;
+allow hal_power_default vendor_sysfs_kgsl:file rw_file_perms;
+allow hal_power_default vendor_sysfs_devfreq:dir r_dir_perms;
+allow hal_power_default vendor_sysfs_devfreq:file rw_file_perms;
+allow hal_power_default cgroup:file rw_file_perms;
+
+set_prop(hal_power_default, vendor_power_prop)
+
+allow hal_power_default appdomain:process { getsched setsched };
+allow hal_power_default self:capability sys_nice;
+allow hal_power_default surfaceflinger:process setsched;
+allow hal_power_default hal_graphics_composer_default:process setsched;
+allow hal_power_default system_server:process setsched;
+
+allow hal_power_default proc_stat:file r_file_perms;
+allow hal_power_default sysfs_thermal:dir r_dir_perms;
+allow hal_power_default sysfs_thermal:file rw_file_perms;
+allow hal_power_default sysfs_thermal:lnk_file r_file_perms;
+
+allow hal_power_default fwk_stats_service:service_manager find;
+binder_call(hal_power_default, stats_service_server);

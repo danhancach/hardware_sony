@@ -24,3 +24,4 @@ vendor.sony_spatializer.suppress               u:object_r:vendor_audio_prop:s0
 vendor.smartstamina.touchreport                u:object_r:vendor_hal_superstamina_prop:s0
 vendor.splitscreen.pip.mode                    u:object_r:vendor_somc_gfx_prop:s0
 persist.vendor.battery.smt_chg                 u:object_r:vendor_hal_somc_charger_prop:s0
+vendor.powerhal.                               u:object_r:vendor_power_prop:s0
