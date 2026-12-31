@@ -51,9 +51,6 @@ constexpr char kPowerHalStateProp[] = "vendor.powerhal.state";
 constexpr char kPowerHalAudioProp[] = "vendor.powerhal.audio";
 constexpr char kPowerHalRenderingProp[] = "vendor.powerhal.rendering";
 
-extern bool isDeviceSpecificModeSupported(Mode type, bool* _aidl_return);
-extern bool setDeviceSpecificMode(Mode type, bool enabled);
-
 Power::Power()
     : mInteractionHandler(nullptr),
       mSustainedPerfModeOn(false) {
@@ -92,9 +89,6 @@ ndk::ScopedAStatus Power::setMode(Mode type, bool enabled) {
     ATRACE_NAME(("M:" + toString(type) + ":" + (enabled ? "on" : "off")).c_str());
     if (HintManager::GetInstance()->IsAdpfSupported()) {
         PowerSessionManager<>::getInstance()->updateHintMode(toString(type), enabled);
-    }
-    if (setDeviceSpecificMode(type, enabled)) {
-        return ndk::ScopedAStatus::ok();
     }
 
     switch (type) {
@@ -141,9 +135,6 @@ ndk::ScopedAStatus Power::setMode(Mode type, bool enabled) {
 }
 
 ndk::ScopedAStatus Power::isModeSupported(Mode type, bool *_aidl_return) {
-    if (isDeviceSpecificModeSupported(type, _aidl_return)) {
-        return ndk::ScopedAStatus::ok();
-    }
     bool supported = supportFromBitset(mSupportInfo.modes, type);
     LOG(INFO) << "Power Mode " << toString(type) << " isModeSupported: " << supported;
     *_aidl_return = supported;

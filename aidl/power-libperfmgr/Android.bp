@@ -44,10 +44,6 @@ cc_binary {
         "libgtest",
         "powerhal_flags-aconfig-cc",
     ],
-    whole_static_libs: select(soong_config_variable("sony_power_libperfmgr", "mode_extension_lib"), {
-        any @ flag_val: [flag_val],
-        default: ["libperfmgr-ext-sony"],
-    }),
     srcs: [
         "aidl/BackgroundWorker.cpp",
         "aidl/ChannelGroup.cpp",
@@ -72,13 +68,4 @@ cc_binary {
         "aidl/utils/TgidTypeChecker.cpp",
     ],
     cpp_std: "gnu++20",
-}
-
-cc_library_static {
-    name: "libperfmgr-ext-sony",
-    defaults: ["android.hardware.power-ndk_shared"],
-    vendor: true,
-    srcs: [
-        "aidl/PowerModeExtension.cpp",
-    ],
 }
