@@ -14,8 +14,8 @@ import java.io.File
  * Chi dieu chinh scaling_max + governor + hotplug CPU7.
  * Khong ghi scaling_min — de stock/PerfHAL giu san.
  *
- * Active (man bat): cap scaling_max theo %, walt, CPU7 online.
- * Idle (man tat): powersave | 35% | 50% (+ offline CPU7).
+ * Active (man bat): cap scaling_max theo %, uu tien walt va fallback schedutil, CPU7 online.
+ * Idle (man tat): powersave | 35% | 50% (+ offline CPU7); node core_ctl chi ghi khi ton tai.
  */
 class CpuUtils(private val context: Context) {
 
@@ -69,7 +69,7 @@ class CpuUtils(private val context: Context) {
         ensureCpu7Online()
         for (policy in POLICIES_ALL) {
             setPolicyMaxPercent(policy, percent)
-            setGovernor(policy, GOV_WALT)
+            setActiveGovernor(policy)
         }
         Log.i(TAG, "applyActive percent=$percent")
     }
@@ -83,23 +83,21 @@ class CpuUtils(private val context: Context) {
         }
     }
 
-    /** Chi doi governor → powersave, roi offline CPU7. Khong doi max. */
+    /** Offline CPU7 truoc de tranh danh thuc policy7 khi man tat, roi dat powersave cho cum con lai. */
     private fun applyIdlePowersave() {
-        ensureCpu7Online()
-        for (policy in POLICIES_ALL) {
+        offlineCpu7()
+        for (policy in idlePolicies()) {
             setGovernor(policy, GOV_POWERSAVE)
         }
-        offlineCpu7()
         Log.i(TAG, "applyIdle powersave + cpu7 off")
     }
 
     private fun applyIdlePercent(percent: Int) {
-        ensureCpu7Online()
-        for (policy in POLICIES_ALL) {
-            setPolicyMaxPercent(policy, percent)
-            setGovernor(policy, GOV_WALT)
-        }
         offlineCpu7()
+        for (policy in idlePolicies()) {
+            setPolicyMaxPercent(policy, percent)
+            setActiveGovernor(policy)
+        }
         Log.i(TAG, "applyIdle ${percent}% + cpu7 off")
     }
 
@@ -110,7 +108,7 @@ class CpuUtils(private val context: Context) {
             val avail = readAvail(policy)
             val freq = pickNearest(hw, avail) ?: hw
             writeLongIfChanged(policyPath(policy, "scaling_max_freq"), freq)
-            setGovernor(policy, GOV_WALT)
+            setActiveGovernor(policy)
         }
         Log.i(TAG, "restoreDefaults")
     }
@@ -122,28 +120,54 @@ class CpuUtils(private val context: Context) {
         writeLongIfChanged(policyPath(policy, "scaling_max_freq"), freq)
     }
 
-    private fun setGovernor(policy: Int, gov: String) {
-        val cur = readText(policyPath(policy, "scaling_governor"))?.trim()
-        if (cur != gov) {
-            writeText(policyPath(policy, "scaling_governor"), gov)
-        }
+    private fun readAvailableGovernors(policy: Int): Set<String> {
+        val raw = readText(policyPath(policy, "scaling_available_governors"))
+        if (raw.isNullOrBlank()) return emptySet()
+        return raw.trim().split(WHITESPACE_REGEX).toSet()
     }
 
+    private fun setActiveGovernor(policy: Int) {
+        val avail = readAvailableGovernors(policy)
+        val gov = when {
+            GOV_WALT in avail -> GOV_WALT
+            GOV_SCHEDUTIL in avail -> GOV_SCHEDUTIL
+            else -> return
+        }
+        writeTextIfChanged(policyPath(policy, "scaling_governor"), gov)
+    }
+
+    private fun setGovernor(policy: Int, gov: String) {
+        val path = policyPath(policy, "scaling_governor")
+        if (readText(path)?.trim() == gov) return
+        val avail = readAvailableGovernors(policy)
+        if (avail.isNotEmpty() && gov !in avail) {
+            Log.w(TAG, "skip unavailable gov=$gov policy=$policy")
+            return
+        }
+        writeText(path, gov)
+    }
+
+    private fun idlePolicies(): IntArray =
+        if (isCpu7Online()) POLICIES_ALL else POLICIES_IDLE
+
     private fun ensureCpu7Online() {
-        writeText(CORE_CTL_MAX, "1")
-        writeText(CORE_CTL_MIN, "0")
-        writeText(CPU7_ONLINE, "1")
+        writeTextIfChanged(CORE_CTL_MAX, "1", optional = true)
+        writeTextIfChanged(CORE_CTL_MIN, "0", optional = true)
+        writeTextIfChanged(CPU7_ONLINE, "1")
     }
 
     private fun offlineCpu7() {
-        writeText(CORE_CTL_MAX, "0")
-        writeText(CORE_CTL_MIN, "0")
-        writeText(CPU7_ONLINE, "0")
+        writeTextIfChanged(CORE_CTL_MAX, "0", optional = true)
+        writeTextIfChanged(CORE_CTL_MIN, "0", optional = true)
+        writeTextIfChanged(CPU7_ONLINE, "0")
     }
+
+    private fun isCpu7Online(): Boolean =
+        readText(CPU7_ONLINE)?.trim() == "1"
 
     private fun readAvail(policy: Int): List<Long> {
         val raw = readText(policyPath(policy, "scaling_available_frequencies")) ?: return emptyList()
-        return raw.trim().split(Regex("\\s+")).mapNotNull { it.toLongOrNull() }
+        return raw.trim().split(WHITESPACE_REGEX).mapNotNull { it.toLongOrNull() }
     }
 
     private fun pickNearest(target: Long, avail: List<Long>): Long? {
@@ -168,6 +192,14 @@ class CpuUtils(private val context: Context) {
         if (readLong(path) != value) {
             writeText(path, value.toString())
         }
+    }
+
+    private fun writeTextIfChanged(path: String, value: String, optional: Boolean = false) {
+        if (!File(path).exists()) {
+            if (!optional) Log.w(TAG, "missing $path")
+            return
+        }
+        if (readText(path)?.trim() != value) writeText(path, value)
     }
 
     private fun writeText(path: String, value: String) {
@@ -206,8 +238,12 @@ class CpuUtils(private val context: Context) {
         private const val POLICY_GOLD = 3
         private const val POLICY_PRIME = 7
         private val POLICIES_ALL = intArrayOf(POLICY_LITTLE, POLICY_GOLD, POLICY_PRIME)
+        private val POLICIES_IDLE = intArrayOf(POLICY_LITTLE, POLICY_GOLD)
+
+        private val WHITESPACE_REGEX = Regex("\\s+")
 
         private const val GOV_WALT = "walt"
+        private const val GOV_SCHEDUTIL = "schedutil"
         private const val GOV_POWERSAVE = "powersave"
     }
 }
