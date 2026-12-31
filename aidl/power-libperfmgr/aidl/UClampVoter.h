@@ -37,6 +37,8 @@ namespace pixel {
 struct UclampRange {
     int uclampMin{kUclampMin};
     int uclampMax{kUclampMax};
+
+    bool operator==(const UclampRange &) const = default;
 };
 
 // --------------------------------------------------------

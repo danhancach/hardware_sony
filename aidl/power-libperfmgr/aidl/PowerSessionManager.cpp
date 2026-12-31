@@ -179,6 +179,7 @@ void PowerSessionManager<HintManagerT>::removePowerSession(int64_t sessionId) {
 
         mSessionTaskMap.replace(sessionId, {}, &addedThreads, &removedThreads);
         mSessionTaskMap.remove(sessionId);
+        clearUnusedUclampCacheLocked(removedThreads);
     }
 
     for (auto tid : removedThreads) {
@@ -211,6 +212,7 @@ void PowerSessionManager<HintManagerT>::setThreadsFromPowerSession(
     {
         std::lock_guard<std::mutex> lock(mSessionTaskMapMutex);
         mSessionTaskMap.replace(sessionId, threadIds, &addedThreads, &removedThreads);
+        clearUnusedUclampCacheLocked(removedThreads);
     }
 
     auto profiles = getSessionTaskProfiles(sessionId, true);
@@ -518,6 +520,19 @@ void PowerSessionManager<HintManagerT>::handleEvent(const EventSessionTimeout &e
 }
 
 template <class HintManagerT>
+void PowerSessionManager<HintManagerT>::clearUnusedUclampCacheLocked(
+        const std::vector<pid_t> &tids) {
+    for (auto tid : tids) {
+        bool hasSession = false;
+        mSessionTaskMap.forEachSessionInTask(
+                tid, [&](auto, const auto &) { hasSession = true; });
+        if (!hasSession) {
+            mLastAppliedUclamp.erase(tid);
+        }
+    }
+}
+
+template <class HintManagerT>
 void PowerSessionManager<HintManagerT>::applyUclampLocked(
         int64_t sessionId, std::chrono::steady_clock::time_point timePoint) {
     auto config = HintManagerT::GetInstance()->GetAdpfProfile();
@@ -538,6 +553,11 @@ void PowerSessionManager<HintManagerT>::applyUclampLocked(
                 mSessionTaskMap.getTaskVoteRange(*tidIter, timePoint, uclampRange,
                                                  config->mUclampMaxEfficientBase,
                                                  config->mUclampMaxEfficientOffset);
+                auto lastIt = mLastAppliedUclamp.find(*tidIter);
+                if (lastIt != mLastAppliedUclamp.end() && lastIt->second == uclampRange) {
+                    tidIter++;
+                    continue;
+                }
                 int stat = set_uclamp(*tidIter, uclampRange);
                 if (stat == ESRCH) {
                     ALOGV("Removing dead thread %d from hint session %s.", *tidIter,
@@ -545,8 +565,12 @@ void PowerSessionManager<HintManagerT>::applyUclampLocked(
                     if (mSessionTaskMap.removeDeadTaskSessionMap(sessionId, *tidIter)) {
                         ALOGV("Removed dead thread-session map.");
                     }
+                    mLastAppliedUclamp.erase(*tidIter);
                     tidIter = threadList.erase(tidIter);
                 } else {
+                    if (stat == 0) {
+                        mLastAppliedUclamp[*tidIter] = uclampRange;
+                    }
                     tidIter++;
                 }
             }

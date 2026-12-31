@@ -22,6 +22,7 @@
 
 #include <mutex>
 #include <optional>
+#include <unordered_map>
 
 #include "AppHintDesc.h"
 #include "BackgroundWorker.h"
@@ -120,6 +121,8 @@ class PowerSessionManager : public Immobile {
     // Calculate uclamp range
     void applyUclampLocked(int64_t sessionId, std::chrono::steady_clock::time_point timePoint)
             REQUIRES(mSessionTaskMapMutex);
+    void clearUnusedUclampCacheLocked(const std::vector<pid_t> &tids)
+            REQUIRES(mSessionTaskMapMutex);
 
     void applyGpuVotesLocked(int64_t sessionId, std::chrono::steady_clock::time_point timePoint)
             REQUIRES(mSessionTaskMapMutex);
@@ -153,6 +156,9 @@ class PowerSessionManager : public Immobile {
 
     std::vector<SessionMetrics> mCollectedSessionMetrics GUARDED_BY(mSessionTaskMapMutex);
     const int32_t kMaxNumOfCachedSessionMetrics;
+
+    // Cache gia tri uclamp da ap dung theo TID de giam syscall sched_setattr du thua
+    std::unordered_map<pid_t, UclampRange> mLastAppliedUclamp GUARDED_BY(mSessionTaskMapMutex);
 };
 
 }  // namespace pixel
