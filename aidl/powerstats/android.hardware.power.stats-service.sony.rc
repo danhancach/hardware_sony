@@ -1,0 +1,4 @@
+service vendor.power.stats-sony /vendor/bin/hw/android.hardware.power.stats-service.sony
+    class hal
+    user system
+    group system

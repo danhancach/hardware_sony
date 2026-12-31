@@ -1,0 +1,20 @@
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+
+cc_binary {
+    name: "android.hardware.power.stats-service.sony",
+    relative_install_path: "hw",
+    init_rc: ["android.hardware.power.stats-service.sony.rc"],
+    vintf_fragments: ["android.hardware.power.stats-service.sony.xml"],
+    proprietary: true,
+    shared_libs: [
+        "libbase",
+        "libbinder_ndk",
+        "android.hardware.power.stats-V2-ndk",
+    ],
+    srcs: [
+        "PowerStats.cpp",
+        "service.cpp",
+    ],
+}
