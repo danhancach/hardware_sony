@@ -18,6 +18,8 @@ object DisplayModeSettings {
     const val CREATOR_SWITCH = "switchCreatorMode"
     const val XREALITY_ENABLE = "xr_enable"
     const val XREALITY_SWITCH = "switchXRealityMode"
+    const val PRE_CREATOR_COLOR_MODE = "pre_creator_color_mode"
+    const val PRE_CREATOR_COLOR_MODE_UNSET = -1
 
     val DEFAULT_AUTO_CREATOR_APPS: Set<String> = setOf(
         "com.sonymobile.photopro",
@@ -106,6 +108,28 @@ object DisplayModeSettings {
 
     fun resetAutoCreatorApps(context: Context) {
         setAutoCreatorApps(context, DEFAULT_AUTO_CREATOR_APPS)
+    }
+
+    fun getPreCreatorColorMode(context: Context): Int {
+        return Settings.Secure.getIntForUser(
+            context.contentResolver,
+            PRE_CREATOR_COLOR_MODE,
+            PRE_CREATOR_COLOR_MODE_UNSET,
+            UserHandle.USER_CURRENT,
+        )
+    }
+
+    fun setPreCreatorColorMode(context: Context, colorMode: Int) {
+        Settings.Secure.putIntForUser(
+            context.contentResolver,
+            PRE_CREATOR_COLOR_MODE,
+            colorMode,
+            UserHandle.USER_CURRENT,
+        )
+    }
+
+    fun clearPreCreatorColorMode(context: Context) {
+        setPreCreatorColorMode(context, PRE_CREATOR_COLOR_MODE_UNSET)
     }
 
     private fun getNullableBoolean(

@@ -154,6 +154,15 @@ public class DisplayTransformManager {
     }
 
     /**
+     * Gui lai ma tran color transform hien tai xuong SurfaceFlinger (bo qua cache equals).
+     */
+    public void reapplyColorMatrix() {
+        synchronized (mColorMatrix) {
+            applyColorMatrix(computeColorMatrixLocked());
+        }
+    }
+
+    /**
      * Sets the current Daltonization mode. This adjusts the color space to correct for or simulate
      * various types of color blindness.
      *
@@ -258,7 +267,7 @@ public class DisplayTransformManager {
     /**
      * Chi cap nhat SF DisplayColorSetting / saturation (txn 1022/1023).
      * Khong dung color matrix - tranh ghi de PCC level 5690 hay Night Light he thong.
-     * Dung Display.COLOR_MODE_INVALID de giu composition color mode hien tai (P3).
+     * Truyen COLOR_MODE_DEFAULT / COLOR_MODE_DISPLAY_P3 khop config_displayCompositionColorSpaces.
      */
     public boolean applyDisplayColorSetting(int colorMode, int compositionColorMode) {
         // CreatorModeUtils persists the mode through ColorDisplayManager. The system
@@ -308,7 +317,7 @@ public class DisplayTransformManager {
     /**
      * Propagates the provided saturation to the SurfaceFlinger.
      */
-    private void applySaturation(float saturation) {
+    public void applySaturation(float saturation) {
         final Parcel data = Parcel.obtain();
         data.writeInterfaceToken("android.ui.ISurfaceComposer");
         data.writeFloat(saturation);
