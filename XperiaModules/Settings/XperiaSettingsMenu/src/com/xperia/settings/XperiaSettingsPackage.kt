@@ -65,7 +65,6 @@ class XperiaSettingsPackage(private val fragment: PreferenceFragmentCompat) {
 
     fun setupAudioSettings() {
         val soundPref = fragment.findPreference<Preference>("audio_settings")
-        val category = fragment.findPreference<PreferenceCategory>("sound")
 
         // 1. Thu mo SoundEnhancement (uu tien direct SoundSettingsActivity hoac AudioEffectMenuActivity)
         try {
@@ -82,7 +81,7 @@ class XperiaSettingsPackage(private val fragment: PreferenceFragmentCompat) {
                 }
                 soundPref?.isVisible = true
                 soundPref?.intent = targetIntent
-                updateSoundCategoryVisibility()
+                updateCategoryVisibility("sound", "audio_settings", "usb_dac_settings")
                 return
             }
         } catch (_: PackageManager.NameNotFoundException) {
@@ -96,14 +95,14 @@ class XperiaSettingsPackage(private val fragment: PreferenceFragmentCompat) {
             if (packageInfo != null && PackageInfoCompat.getLongVersionCode(packageInfo) >= 1) {
                 soundPref?.isVisible = true
                 soundPref?.intent = Intent().setClassName(fallbackPackage, fallbackClass)
-                updateSoundCategoryVisibility()
+                updateCategoryVisibility("sound", "audio_settings", "usb_dac_settings")
                 return
             }
         } catch (_: PackageManager.NameNotFoundException) {
         }
 
         soundPref?.isVisible = false
-        updateSoundCategoryVisibility()
+        updateCategoryVisibility("sound", "audio_settings", "usb_dac_settings")
     }
 
     fun setupUsbDacSettings() {
@@ -121,7 +120,7 @@ class XperiaSettingsPackage(private val fragment: PreferenceFragmentCompat) {
         } catch (_: PackageManager.NameNotFoundException) {
             pref?.isVisible = false
         }
-        updateSoundCategoryVisibility()
+        updateCategoryVisibility("sound", "audio_settings", "usb_dac_settings")
         updateUsbDacSummary()
     }
 
@@ -194,11 +193,11 @@ class XperiaSettingsPackage(private val fragment: PreferenceFragmentCompat) {
         else -> "$rate Hz"
     }
 
-    private fun updateSoundCategoryVisibility() {
-        val category = fragment.findPreference<PreferenceCategory>("sound")
-        val audioVisible = fragment.findPreference<Preference>("audio_settings")?.isVisible == true
-        val usbDacVisible = fragment.findPreference<Preference>("usb_dac_settings")?.isVisible == true
-        category?.isVisible = audioVisible || usbDacVisible
+    private fun updateCategoryVisibility(categoryKey: String, vararg childKeys: String) {
+        val category = fragment.findPreference<PreferenceCategory>(categoryKey)
+        category?.isVisible = childKeys.any { key ->
+            fragment.findPreference<Preference>(key)?.isVisible == true
+        }
     }
 
     fun setupCameraSettings() {
@@ -277,85 +276,75 @@ class XperiaSettingsPackage(private val fragment: PreferenceFragmentCompat) {
     }
 
     fun setupExtMonSettings() {
+        val pref = fragment.findPreference<Preference>("usb_extmon_settings")
         try {
             val packageInfo = pm?.getPackageInfo(extmonPackageName, PackageManager.GET_ACTIVITIES)
             if (packageInfo != null && PackageInfoCompat.getLongVersionCode(packageInfo) >= 1) {
-                fragment.findPreference<Preference>("usb_extmon_settings")?.isVisible = true
-                val intent = Intent().apply {
+                pref?.isVisible = true
+                pref?.intent = Intent().apply {
                     setClassName(extmonPackageName, extmonClassName)
                 }
-                fragment.findPreference<Preference>("usb_extmon_settings")?.intent = intent
             } else {
-                val category = fragment.findPreference<PreferenceCategory>("usb")
-                fragment.findPreference<Preference>("usb_extmon_settings")?.isVisible = false
-                category?.isVisible = false
+                pref?.isVisible = false
             }
-        } catch (e: PackageManager.NameNotFoundException) {
-            val category = fragment.findPreference<PreferenceCategory>("usb")
-            fragment.findPreference<Preference>("usb_extmon_settings")?.isVisible = false
-            category?.isVisible = false
+        } catch (_: PackageManager.NameNotFoundException) {
+            pref?.isVisible = false
         }
+        updateCategoryVisibility("usb", "usb_extmon_settings", "usb_audio_settings")
     }
+
     fun setupUSBASettings() {
+        val pref = fragment.findPreference<Preference>("usb_audio_settings")
         try {
             val packageInfo = pm?.getPackageInfo(usbaPackageName, PackageManager.GET_ACTIVITIES)
             if (packageInfo != null && PackageInfoCompat.getLongVersionCode(packageInfo) >= 1) {
-                fragment.findPreference<Preference>("usb_audio_settings")?.isVisible = true
-                val intent = Intent().apply {
+                pref?.isVisible = true
+                pref?.intent = Intent().apply {
                     setClassName(usbaPackageName, usbaClassName)
                 }
-                fragment.findPreference<Preference>("usb_audio_settings")?.intent = intent
             } else {
-                val category = fragment.findPreference<PreferenceCategory>("usb")
-                fragment.findPreference<Preference>("usb_audio_settings")?.isVisible = false
-                category?.isVisible = false
+                pref?.isVisible = false
             }
-        } catch (e: PackageManager.NameNotFoundException) {
-            val category = fragment.findPreference<PreferenceCategory>("usb")
-            fragment.findPreference<Preference>("usb_audio_settings")?.isVisible = false
-            category?.isVisible = false
+        } catch (_: PackageManager.NameNotFoundException) {
+            pref?.isVisible = false
         }
+        updateCategoryVisibility("usb", "usb_extmon_settings", "usb_audio_settings")
     }
+
     fun setupDSMSettings() {
+        val pref = fragment.findPreference<Preference>("dsm_settings")
         try {
             val packageInfo = pm?.getPackageInfo(dsmPackageName, PackageManager.GET_ACTIVITIES)
             if (packageInfo != null && PackageInfoCompat.getLongVersionCode(packageInfo) >= 1) {
-                fragment.findPreference<Preference>("dsm_settings")?.isVisible = true
-                val intent = Intent().apply {
+                pref?.isVisible = true
+                pref?.intent = Intent().apply {
                     setClassName(dsmPackageName, dsmClassName)
                 }
-                fragment.findPreference<Preference>("dsm_settings")?.intent = intent
             } else {
-                val category = fragment.findPreference<PreferenceCategory>("gaming")
-                fragment.findPreference<Preference>("dsm_settings")?.isVisible = false
-                category?.isVisible = false
+                pref?.isVisible = false
             }
-        } catch (e: PackageManager.NameNotFoundException) {
-            val category = fragment.findPreference<PreferenceCategory>("gaming")
-            fragment.findPreference<Preference>("dsm_settings")?.isVisible = false
-            category?.isVisible = false
+        } catch (_: PackageManager.NameNotFoundException) {
+            pref?.isVisible = false
         }
+        updateCategoryVisibility("gaming", "dsm_settings", "accui_settings")
     }
+
     fun setupACCUISettings() {
+        val pref = fragment.findPreference<Preference>("accui_settings")
         try {
             val packageInfo = pm?.getPackageInfo(accuiPackageName, PackageManager.GET_ACTIVITIES)
             if (packageInfo != null && PackageInfoCompat.getLongVersionCode(packageInfo) >= 1) {
-                fragment.findPreference<Preference>("accui_settings")?.isVisible = true
-                val intent = Intent().apply {
+                pref?.isVisible = true
+                pref?.intent = Intent().apply {
                     setClassName(accuiPackageName, accuiClassName)
                 }
-                fragment.findPreference<Preference>("accui_settings")?.intent = intent
             } else {
-
-                val category = fragment.findPreference<PreferenceCategory>("gaming")
-                fragment.findPreference<Preference>("accui_settings")?.isVisible = false
-                category?.isVisible = false
+                pref?.isVisible = false
             }
-        } catch (e: PackageManager.NameNotFoundException) {
-            val category = fragment.findPreference<PreferenceCategory>("gaming")
-            fragment.findPreference<Preference>("accui_settings")?.isVisible = false
-            category?.isVisible = false
+        } catch (_: PackageManager.NameNotFoundException) {
+            pref?.isVisible = false
         }
+        updateCategoryVisibility("gaming", "dsm_settings", "accui_settings")
     }
 
     // Kiem tra va hien thi empty state khi khong con module con nao kha dung
