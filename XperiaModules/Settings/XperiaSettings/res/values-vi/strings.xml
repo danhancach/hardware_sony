@@ -15,6 +15,10 @@
     <string name="sound_title">Âm thanh</string>
     <string name="audio_settings_title">Cài đặt âm thanh</string>
     <string name="audio_settings_summary">Nâng tầm chất lượng âm thanh với Dolby Sound EQ và 360 Reality Audio Upmix cho trải nghiệm nghe sống động, bao trùm</string>
+    <string name="usb_dac_settings_title">USB DAC</string>
+    <string name="usb_dac_settings_summary">Chưa kết nối</string>
+    <string name="usb_dac_status_not_connected">Chưa kết nối</string>
+    <string name="usb_dac_status_auto">Tự động</string>
 
     <string name="camera_title">Camera</string>
     <string name="camera_settings_title">Mở khóa API Camera</string>

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2027 XperiaLabs Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:title="@string/usb_dac_settings_title">
+
+    <PreferenceCategory
+        android:key="cat_usb_dac_status"
+        android:title="@string/usb_dac_status_category"
+        app:iconSpaceReserved="false">
+
+        <Preference
+            android:key="usb_dac_info_name"
+            android:title="@string/usb_dac_info_name_title"
+            android:summary="@string/usb_dac_disconnected_title"
+            android:selectable="false"
+            android:persistent="false"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:key="usb_dac_info_bit_width"
+            android:title="@string/usb_dac_info_bit_width_title"
+            android:summary="@string/usb_dac_info_unavailable"
+            android:selectable="false"
+            android:persistent="false"
+            app:iconSpaceReserved="false" />
+
+        <Preference
+            android:key="usb_dac_info_sample_rate"
+            android:title="@string/usb_dac_info_sample_rate_title"
+            android:summary="@string/usb_dac_info_unavailable"
+            android:selectable="false"
+            android:persistent="false"
+            app:iconSpaceReserved="false" />
+
+    </PreferenceCategory>
+
+    <com.xperia.settings.usbdac.ResettablePreferenceCategory
+        android:key="cat_usb_dac_format"
+        android:title="@string/usb_dac_format_category"
+        app:iconSpaceReserved="false">
+
+        <ListPreference
+            android:key="usb_dac_bit_width"
+            android:title="@string/usb_dac_bit_width_title"
+            android:dialogTitle="@string/usb_dac_bit_width_title"
+            android:persistent="false"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+
+        <ListPreference
+            android:key="usb_dac_sample_rate"
+            android:title="@string/usb_dac_sample_rate_title"
+            android:dialogTitle="@string/usb_dac_sample_rate_title"
+            android:persistent="false"
+            app:iconSpaceReserved="false"
+            app:useSimpleSummaryProvider="true" />
+
+    </com.xperia.settings.usbdac.ResettablePreferenceCategory>
+
+    <com.android.settingslib.widget.FooterPreference
+        android:key="usb_dac_footer"
+        android:title="@string/usb_dac_footer_note"
+        android:selectable="false"
+        android:persistent="false" />
+
+</PreferenceScreen>

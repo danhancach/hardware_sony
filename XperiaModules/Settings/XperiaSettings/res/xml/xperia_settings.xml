@@ -52,6 +52,19 @@
                 android:targetClass="com.sonyericsson.soundenhancement.ui.SoundSettingsActivity" />
         </Preference>
 
+        <Preference
+            android:key="usb_dac_settings"
+            app:iconSpaceReserved="false"
+            android:icon="@drawable/ic_usb_dac"
+            android:title="@string/usb_dac_settings_title"
+            android:summary="@string/usb_dac_settings_summary"
+            android:persistent="false">
+            <intent
+                android:action="android.intent.action.MAIN"
+                android:targetPackage="com.xperia.settings.usbdac"
+                android:targetClass="com.xperia.settings.usbdac.UsbDacSettingsActivity" />
+        </Preference>
+
     </PreferenceCategory>
 
     <PreferenceCategory

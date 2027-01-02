@@ -18,6 +18,10 @@
     <string name="sound_title">Sound</string>
     <string name="audio_settings_title">Audio Settings</string>
     <string name="audio_settings_summary">Elevate your sound quality with the Dolby Sound EQ and 360 Reality Audio Upmix for a remarkable and immersive audio playback experience</string>
+    <string name="usb_dac_settings_title">USB DAC</string>
+    <string name="usb_dac_settings_summary">Not connected</string>
+    <string name="usb_dac_status_not_connected">Not connected</string>
+    <string name="usb_dac_status_auto">Auto</string>
 
     <!-- Camera Settings -->
     <string name="camera_title">Camera</string>

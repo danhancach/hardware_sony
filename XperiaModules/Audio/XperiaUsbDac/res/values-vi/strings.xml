@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2027 XperiaLabs Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="app_name">USB DAC</string>
+    <string name="usb_dac_settings_title">USB DAC</string>
+
+    <string name="usb_dac_status_category">Thông tin</string>
+    <string name="usb_dac_format_category">Định dạng đầu ra</string>
+
+    <string name="usb_dac_connected_default_name">USB Audio DAC</string>
+    <string name="usb_dac_disconnected_title">Chưa kết nối</string>
+    <string name="usb_dac_info_name_title">Tên thiết bị</string>
+    <string name="usb_dac_info_bit_width_title">Độ sâu bit hỗ trợ</string>
+    <string name="usb_dac_info_sample_rate_title">Tần số lấy mẫu hỗ trợ</string>
+    <string name="usb_dac_info_unavailable">—</string>
+
+    <string name="usb_dac_bit_width_title">Độ sâu bit</string>
+    <string name="usb_dac_sample_rate_title">Tần số lấy mẫu</string>
+    <string name="usb_dac_auto">Tự động</string>
+    <string name="usb_dac_unsupported_suffix">%1$s (DAC hiện tại không hỗ trợ)</string>
+
+    <string name="usb_dac_rate_44100">44.1 kHz</string>
+    <string name="usb_dac_rate_48000">48 kHz</string>
+    <string name="usb_dac_rate_88200">88.2 kHz</string>
+    <string name="usb_dac_rate_96000">96 kHz</string>
+    <string name="usb_dac_rate_176400">176.4 kHz</string>
+    <string name="usb_dac_rate_192000">192 kHz</string>
+    <string name="usb_dac_rate_352800">352.8 kHz</string>
+    <string name="usb_dac_rate_384000">384 kHz</string>
+
+    <string name="usb_dac_bit_16">16-bit</string>
+    <string name="usb_dac_bit_24">24-bit</string>
+    <string name="usb_dac_bit_32">32-bit</string>
+
+    <string name="usb_dac_reset_title">Đặt lại mặc định</string>
+    <string name="usb_dac_reset_done">Đã đặt lại chất lượng USB DAC về Tự động</string>
+
+    <string name="usb_dac_footer_note">Ở chế độ Tự động, USB DAC chạy theo nguồn nhạc hoặc mức nâng mẫu của DSEE Ultimate. Khi chọn thủ công, hệ thống khóa ngõ ra phần cứng nếu DAC hỗ trợ và tự chuyển về mức tương thích gần nhất nếu bạn đổi sang DAC khác.</string>
+</resources>

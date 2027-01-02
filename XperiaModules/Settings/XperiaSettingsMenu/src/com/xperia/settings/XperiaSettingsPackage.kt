@@ -6,9 +6,12 @@
 
 package com.xperia.settings
 
-import android.os.Bundle
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
+import android.os.Bundle
 import androidx.preference.*
 import androidx.core.content.pm.PackageInfoCompat
  
@@ -20,6 +23,8 @@ class XperiaSettingsPackage(private val fragment: PreferenceFragmentCompat) {
     private val displayClassName = "com.xperia.settings.display.DisplaySettingsActivity"
     private val audioPackageName = "com.sonyericsson.soundenhancement"
     private val audioClassName = "com.sonyericsson.soundenhancement.AudioEffectMenuActivity"
+    private val usbDacPackageName = "com.xperia.settings.usbdac"
+    private val usbDacClassName = "com.xperia.settings.usbdac.UsbDacSettingsActivity"
     private val cameraPackageName = "com.xperia.settings.camera"
     private val cameraClassName = "com.xperia.settings.camera.CameraSettingsActivity"
     private val batteryPackageName = "com.xperia.settings.charger"
@@ -77,6 +82,7 @@ class XperiaSettingsPackage(private val fragment: PreferenceFragmentCompat) {
                 }
                 soundPref?.isVisible = true
                 soundPref?.intent = targetIntent
+                updateSoundCategoryVisibility()
                 return
             }
         } catch (_: PackageManager.NameNotFoundException) {
@@ -90,13 +96,109 @@ class XperiaSettingsPackage(private val fragment: PreferenceFragmentCompat) {
             if (packageInfo != null && PackageInfoCompat.getLongVersionCode(packageInfo) >= 1) {
                 soundPref?.isVisible = true
                 soundPref?.intent = Intent().setClassName(fallbackPackage, fallbackClass)
+                updateSoundCategoryVisibility()
                 return
             }
         } catch (_: PackageManager.NameNotFoundException) {
         }
 
         soundPref?.isVisible = false
-        category?.isVisible = false
+        updateSoundCategoryVisibility()
+    }
+
+    fun setupUsbDacSettings() {
+        val pref = fragment.findPreference<Preference>("usb_dac_settings")
+        try {
+            val packageInfo = pm?.getPackageInfo(usbDacPackageName, PackageManager.GET_ACTIVITIES)
+            if (packageInfo != null && PackageInfoCompat.getLongVersionCode(packageInfo) >= 1) {
+                pref?.isVisible = true
+                pref?.intent = Intent().apply {
+                    setClassName(usbDacPackageName, usbDacClassName)
+                }
+            } else {
+                pref?.isVisible = false
+            }
+        } catch (_: PackageManager.NameNotFoundException) {
+            pref?.isVisible = false
+        }
+        updateSoundCategoryVisibility()
+        updateUsbDacSummary()
+    }
+
+    fun updateUsbDacSummary() {
+        val pref = fragment.findPreference<Preference>("usb_dac_settings") ?: return
+        val ctx = fragment.context ?: return
+        if (!pref.isVisible) return
+
+        val audioManager = ctx.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
+        val hasUsbDac = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS).any { dev ->
+            dev.type == AudioDeviceInfo.TYPE_USB_HEADSET ||
+                dev.type == AudioDeviceInfo.TYPE_USB_DEVICE ||
+                dev.type == AudioDeviceInfo.TYPE_USB_ACCESSORY
+        }
+        if (!hasUsbDac) {
+            pref.summary = ctx.getString(R.string.usb_dac_status_not_connected)
+            return
+        }
+
+        val params = readHalInts(
+            audioManager,
+            "usb_dac_active_bit_width;usb_dac_active_sample_rate;usb_dac_bit_width;usb_dac_sample_rate",
+        )
+        val activeBit = params["usb_dac_active_bit_width"] ?: 0
+        val activeRate = params["usb_dac_active_sample_rate"] ?: 0
+        if (activeBit > 0 && activeRate > 0) {
+            pref.summary = "${activeBit}-bit / ${formatUsbDacRate(activeRate)}"
+            return
+        }
+
+        val autoText = ctx.getString(R.string.usb_dac_status_auto)
+        val cfgBit = params["usb_dac_bit_width"] ?: 0
+        val cfgRate = params["usb_dac_sample_rate"] ?: 0
+        pref.summary = if (cfgBit > 0 || cfgRate > 0) {
+            val bitText = if (cfgBit > 0) "${cfgBit}-bit" else autoText
+            val rateText = if (cfgRate > 0) formatUsbDacRate(cfgRate) else autoText
+            "$bitText / $rateText"
+        } else {
+            autoText
+        }
+    }
+
+    private fun readHalInts(audioManager: AudioManager, keys: String): Map<String, Int> {
+        return try {
+            val raw = audioManager.getParameters(keys) ?: return emptyMap()
+            val result = HashMap<String, Int>(4)
+            for (pair in raw.split(';')) {
+                val idx = pair.indexOf('=')
+                if (idx > 0) {
+                    val key = pair.substring(0, idx).trim()
+                    val value = pair.substring(idx + 1).trim().toIntOrNull() ?: continue
+                    result[key] = value
+                }
+            }
+            result
+        } catch (_: Exception) {
+            emptyMap()
+        }
+    }
+
+    private fun formatUsbDacRate(rate: Int): String = when (rate) {
+        44100 -> "44.1 kHz"
+        48000 -> "48 kHz"
+        88200 -> "88.2 kHz"
+        96000 -> "96 kHz"
+        176400 -> "176.4 kHz"
+        192000 -> "192 kHz"
+        352800 -> "352.8 kHz"
+        384000 -> "384 kHz"
+        else -> "$rate Hz"
+    }
+
+    private fun updateSoundCategoryVisibility() {
+        val category = fragment.findPreference<PreferenceCategory>("sound")
+        val audioVisible = fragment.findPreference<Preference>("audio_settings")?.isVisible == true
+        val usbDacVisible = fragment.findPreference<Preference>("usb_dac_settings")?.isVisible == true
+        category?.isVisible = audioVisible || usbDacVisible
     }
 
     fun setupCameraSettings() {
