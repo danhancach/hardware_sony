@@ -146,14 +146,6 @@ class CreatorModeUtils private constructor(private val context: Context) : IDisp
         }
     }
 
-    private fun compositionColorSpaceFor(colorMode: Int): Int {
-        return if (colorMode == COLOR_MODE_AUTOMATIC) {
-            Display.COLOR_MODE_DISPLAY_P3
-        } else {
-            Display.COLOR_MODE_DEFAULT
-        }
-    }
-
     private fun baseSaturationFor(colorMode: Int): Float {
         return if (colorMode == COLOR_MODE_BOOSTED) {
             BOOSTED_SATURATION
@@ -176,7 +168,7 @@ class CreatorModeUtils private constructor(private val context: Context) : IDisp
             if (it >= 0) it else COLOR_MODE_AUTOMATIC
         }
         val savedPreMode = DisplayModeSettings.getPreCreatorColorMode(context)
-        val activeLiveMode = synchronized(animLock) {
+        synchronized(animLock) {
             if (liveColorMode < 0 ||
                 (animRunnable == null &&
                     savedPreMode == DisplayModeSettings.PRE_CREATOR_COLOR_MODE_UNSET)
@@ -184,7 +176,6 @@ class CreatorModeUtils private constructor(private val context: Context) : IDisp
                 liveColorMode = currentSystemMode
                 currentSat = baseSaturationFor(currentSystemMode)
             }
-            liveColorMode
         }
 
         val targetColorMode: Int
@@ -221,7 +212,9 @@ class CreatorModeUtils private constructor(private val context: Context) : IDisp
             if (colorDisplayManager.colorMode != targetColorMode) {
                 colorDisplayManager.setColorMode(targetColorMode)
             }
-            dtm.applyDisplayColorSetting(targetColorMode, compositionColorSpaceFor(targetColorMode))
+            // Ca Natural va Automatic deu dung COLOR_MODE_DEFAULT vi 0_standard_srgb va
+            // 1_enhanced_srgb da duoc hieu chuan tuong duong P3 D65 trong qdcm_calib_data_9.json.
+            dtm.applyDisplayColorSetting(targetColorMode, Display.COLOR_MODE_DEFAULT)
             synchronized(animLock) {
                 if (token == transitionToken) {
                     liveColorMode = targetColorMode
@@ -250,34 +243,8 @@ class CreatorModeUtils private constructor(private val context: Context) : IDisp
             if (creatorEnabled) SSPP_MODE_CREATOR else SSPP_MODE_STANDARD
         )
 
-        val startSat: Float
-        val endSat: Float
-        val switchHwcAtEnd: Boolean
-        if (creatorEnabled) {
-            endSat = NATURAL_SATURATION
-            switchHwcAtEnd = false
-            if (activeLiveMode == COLOR_MODE_AUTOMATIC) {
-                // Chuyen sang sRGB kem cau noi bao hoa 1.15f de giam nhay khi roi P3
-                dtm.applyDisplayColorSetting(COLOR_MODE_NATURAL, Display.COLOR_MODE_DEFAULT)
-                dtm.applySaturation(P3_BRIDGE_SATURATION)
-                startSat = P3_BRIDGE_SATURATION
-                synchronized(animLock) {
-                    liveColorMode = COLOR_MODE_NATURAL
-                    currentSat = P3_BRIDGE_SATURATION
-                }
-            } else {
-                startSat = synchronized(animLock) { currentSat }
-            }
-        } else {
-            startSat = synchronized(animLock) { currentSat }
-            if (targetColorMode == COLOR_MODE_AUTOMATIC && activeLiveMode != COLOR_MODE_AUTOMATIC) {
-                endSat = P3_BRIDGE_SATURATION
-                switchHwcAtEnd = true
-            } else {
-                endSat = baseSaturationFor(targetColorMode)
-                switchHwcAtEnd = false
-            }
-        }
+        val startSat = synchronized(animLock) { currentSat }
+        val endSat = if (creatorEnabled) NATURAL_SATURATION else baseSaturationFor(targetColorMode)
 
         val (startR, startG, startB) = synchronized(animLock) {
             val tr: Float
@@ -307,7 +274,6 @@ class CreatorModeUtils private constructor(private val context: Context) : IDisp
             creatorEnabled = creatorEnabled,
             targetColorMode = targetColorMode,
             shouldClearPreCreator = shouldClearPreCreator,
-            switchHwcAtEnd = switchHwcAtEnd,
             startR = startR,
             startG = startG,
             startB = startB,
@@ -327,7 +293,6 @@ class CreatorModeUtils private constructor(private val context: Context) : IDisp
         creatorEnabled: Boolean,
         targetColorMode: Int,
         shouldClearPreCreator: Boolean,
-        switchHwcAtEnd: Boolean,
         startR: Float,
         startG: Float,
         startB: Float,
@@ -375,7 +340,6 @@ class CreatorModeUtils private constructor(private val context: Context) : IDisp
                             creatorEnabled = creatorEnabled,
                             targetColorMode = targetColorMode,
                             shouldClearPreCreator = shouldClearPreCreator,
-                            switchHwcAtEnd = switchHwcAtEnd,
                             steps = steps,
                         )
                     }
@@ -395,12 +359,8 @@ class CreatorModeUtils private constructor(private val context: Context) : IDisp
         creatorEnabled: Boolean,
         targetColorMode: Int,
         shouldClearPreCreator: Boolean,
-        switchHwcAtEnd: Boolean,
         steps: Int,
     ) {
-        if (switchHwcAtEnd) {
-            dtm.applyDisplayColorSetting(targetColorMode, compositionColorSpaceFor(targetColorMode))
-        }
         synchronized(animLock) {
             if (token != transitionToken) return
             liveColorMode = targetColorMode
@@ -518,7 +478,6 @@ class CreatorModeUtils private constructor(private val context: Context) : IDisp
                     creatorEnabled = expectCreatorPcc,
                     targetColorMode = safeTargetMode,
                     shouldClearPreCreator = false,
-                    switchHwcAtEnd = false,
                     startR = sR,
                     startG = sG,
                     startB = sB,
@@ -568,7 +527,6 @@ class CreatorModeUtils private constructor(private val context: Context) : IDisp
         private const val TRANSITION_DURATION_MS = 350L
         private const val TRANSITION_FRAME_MS = 16L
         private const val PCC_REASSERT_DELAY_MS = 60L
-        private const val P3_BRIDGE_SATURATION = 1.15f
         private const val BOOSTED_SATURATION = 1.1f
         private const val NATURAL_SATURATION = 1.0f
         private const val EPS = 0.002f

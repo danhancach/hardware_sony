@@ -267,7 +267,7 @@ public class DisplayTransformManager {
     /**
      * Chi cap nhat SF DisplayColorSetting / saturation (txn 1022/1023).
      * Khong dung color matrix - tranh ghi de PCC level 5690 hay Night Light he thong.
-     * Truyen COLOR_MODE_DEFAULT / COLOR_MODE_DISPLAY_P3 khop config_displayCompositionColorSpaces.
+     * Truyen compositionColorMode khop config_displayCompositionColorSpaces.
      */
     public boolean applyDisplayColorSetting(int colorMode, int compositionColorMode) {
         // CreatorModeUtils persists the mode through ColorDisplayManager. The system
